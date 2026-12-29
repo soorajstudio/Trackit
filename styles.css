@@ -678,27 +678,28 @@ textarea { min-height: 76px; resize: vertical }
 .fields > :nth-child(n+5) { animation-delay: 120ms }
 @supports (appearance:base-select) {
   @media (hover:hover) and (pointer:fine) {
-    dialog select,dialog ::picker(select) { appearance: base-select }
-    dialog select::picker-icon { display: none }
-    dialog ::picker(select) {
+    select,::picker(select) { appearance: base-select }
+    select { align-items: center }
+    select::picker-icon { display: none }
+    ::picker(select) {
       margin: 6px 0;
       padding: 6px;
       border: 1px solid var(--border);
       border-radius: 15px;
       background: white;
       color: var(--ink);
-      box-shadow: 0 20px 44px -12px #0c214933;
+      box-shadow: 0 20px 44px -12px #0c214938;
       scrollbar-width: thin;
       opacity: 0;
       transform: translateY(-6px);
       transition: opacity .14s, transform .3s var(--spring), overlay .14s allow-discrete, display .14s allow-discrete;
     }
-    dialog ::picker(select):popover-open { opacity: 1; transform: none }
-    @starting-style { dialog ::picker(select):popover-open { opacity: 0; transform: translateY(-6px) } }
-    dialog option { background: none; border-radius: 9px; padding: 8px 10px; font-size: 14px; outline: none }
-    dialog option:hover,dialog option:focus-visible { background: var(--pale) }
-    dialog option:checked { color: var(--blue); font-weight: 600 }
-    dialog option::checkmark { order: 1; margin-left: auto }
+    ::picker(select):popover-open { opacity: 1; transform: none }
+    @starting-style { ::picker(select):popover-open { opacity: 0; transform: translateY(-6px) } }
+    option { background: none; border-radius: 9px; padding: 8px 10px; font-size: 14px; outline: none; display: flex; align-items: center; gap: 8px }
+    option:hover,option:focus-visible { background: var(--pale) }
+    option:checked { color: var(--blue); font-weight: 600 }
+    option::checkmark { order: 1; margin-left: auto }
   }
 }
 
