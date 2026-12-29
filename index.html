@@ -976,6 +976,16 @@ function combineDateTime(fd) {
   return `${d}T${t || '00:00'}`;
 }
 
+function priorityField(val) {
+  return `<div>
+    <small class="muted">Priority</small>
+    <input type="hidden" name="priority" value="${esc(val)}">
+    <div class="seg-pills" style="margin-top:6px">
+      ${['Low', 'Medium', 'High'].map(p => `<button type="button" class="${val === p ? 'active' : ''}" onclick="selectPriority(this,'${p}')">${p}</button>`).join('')}
+    </div>
+  </div>`;
+}
+
 function renderScenarioFields(x, catId) {
   const sc = detectScenario(catId);
   const subs = catById(catId)?.subs || [];
@@ -1053,9 +1063,12 @@ function renderScenarioFields(x, catId) {
         </div>
       </div>
       ${dateTimeFields(x.date, 'Ending date', 'Ending time', true)}
-      <label>Repeat
-        <select name="repeat">${opts(['Once', 'Daily', 'Weekly', 'Monthly'].map(s => [s, s]), x.repeat)}</select>
-      </label>`;
+      <div class="two-col">
+        <label>Repeat
+          <select name="repeat">${opts(['Once', 'Daily', 'Weekly', 'Monthly'].map(s => [s, s]), x.repeat)}</select>
+        </label>
+        ${priorityField(x.priority)}
+      </div>`;
   }
 
   if (sc === 'daily') {
@@ -1131,13 +1144,7 @@ function edit(id, defaultCat) {
         <button type="button" class="icon-close" onclick="$('modal').close()" title="Close" aria-label="Close">×</button>
       </div>
       <div id="scenario-fields" class="fields">${renderScenarioFields(x, selectedCat)}</div>
-      <div>
-        <small class="muted">Priority</small>
-        <input type="hidden" name="priority" value="${esc(x.priority)}">
-        <div class="seg-pills" style="margin-top:6px">
-          ${['Low', 'Medium', 'High'].map(p => `<button type="button" class="${x.priority === p ? 'active' : ''}" onclick="selectPriority(this,'${p}')">${p}</button>`).join('')}
-        </div>
-      </div>
+      ${sc === 'games' ? '' : priorityField(x.priority)}
       <label>Notes<textarea name="notes" placeholder="${sc === 'daily' ? 'Shop list items, extra details...' : 'Any extra notes...'}">${esc(x.notes)}</textarea></label>
       <div class="modal-foot">
         <button class="primary">Save reminder</button>
