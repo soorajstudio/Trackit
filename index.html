@@ -604,6 +604,22 @@ function schedulePresetValue(repeat, interval) {
   return 'custom';
 }
 
+function dateTimeFields(val, dateLabel, timeLabel, required) {
+  const [datePart, timePart] = (val || '').split('T');
+  const req = required ? 'required' : '';
+  return `<div class="two-col">
+    <label>${dateLabel}<input name="datePart" type="date" ${req} value="${esc(datePart || '')}"></label>
+    <label>${timeLabel}<input name="timePart" type="time" ${req} value="${esc((timePart || '').slice(0, 5))}"></label>
+  </div>`;
+}
+
+function combineDateTime(fd) {
+  const d = (fd.datePart || '').trim();
+  const t = (fd.timePart || '').trim();
+  if (!d) return '';
+  return `${d}T${t || '00:00'}`;
+}
+
 function renderScenarioFields(x, catId) {
   const sc = detectScenario(catId);
   const subs = catById(catId)?.subs || [];
@@ -653,9 +669,7 @@ function renderScenarioFields(x, catId) {
           <input name="interval" type="number" min="1" max="365" value="${x.interval || 1}">
         </label>
       </div>
-      <label>Next ${isManga ? 'chapter' : 'episode'} release date & time
-        <input name="date" type="datetime-local" required value="${esc(x.date)}">
-      </label>`;
+      ${dateTimeFields(x.date, `Next ${isManga ? 'chapter' : 'episode'} date`, 'Release time', true)}`;
   }
 
   if (sc === 'games') {
@@ -682,14 +696,10 @@ function renderScenarioFields(x, catId) {
           ${initialTags.map(t => `<button type="button" class="${currentDetail === t ? 'active' : ''}" onclick="selectGameChip(this)">${esc(t)}</button>`).join('')}
         </div>
       </div>
-      <div class="two-col">
-        <label>Ending date & time
-          <input name="date" type="datetime-local" required value="${esc(x.date)}">
-        </label>
-        <label>Repeat
-          <select name="repeat">${opts(['Once', 'Daily', 'Weekly', 'Monthly'].map(s => [s, s]), x.repeat)}</select>
-        </label>
-      </div>`;
+      ${dateTimeFields(x.date, 'Ending date', 'Ending time', true)}
+      <label>Repeat
+        <select name="repeat">${opts(['Once', 'Daily', 'Weekly', 'Monthly'].map(s => [s, s]), x.repeat)}</select>
+      </label>`;
   }
 
   if (sc === 'daily') {
@@ -704,9 +714,7 @@ function renderScenarioFields(x, catId) {
       <label>Requested by / For (optional)
         <input name="forWho" placeholder="e.g. Mom, Family, Home" value="${esc(m.forWho || '')}">
       </label>
-      <label>Due date & time (optional — leave blank for anytime)
-        <input name="date" type="datetime-local" value="${esc(x.date)}">
-      </label>
+      ${dateTimeFields(x.date, 'Due date (optional)', 'Due time (optional)', false)}
       <div class="two-col">
         <label>Repeat<select name="repeat">${opts(['Once', 'Daily', 'Weekly', 'Monthly', 'Yearly'].map(s => [s, s]), x.repeat)}</select></label>
         <label>Every (periods)<input name="interval" type="number" min="1" max="365" value="${x.interval || 1}"></label>
@@ -730,9 +738,7 @@ function renderScenarioFields(x, catId) {
           <input name="platform" placeholder="e.g. Netflix, Prime, YouTube" value="${esc(m.platform || '')}">
         </label>
       </div>
-      <label>Release date & time
-        <input name="date" type="datetime-local" required value="${esc(x.date)}">
-      </label>`;
+      ${dateTimeFields(x.date, 'Release date', 'Release time', true)}`;
   }
 
   return `
@@ -740,7 +746,7 @@ function renderScenarioFields(x, catId) {
       ${catField}
       <label>Subcategory<select name="sub">${opts([['', 'General'], ...subs.map(s => [s.id, s.name])], x.sub)}</select></label>
     </div>
-    <label>Date and time<input name="date" type="datetime-local" required value="${esc(x.date)}"></label>
+    ${dateTimeFields(x.date, 'Date', 'Time', true)}
     <div class="two-col">
       <label>Repeat<select name="repeat">${opts(['Once', 'Daily', 'Weekly', 'Monthly', 'Yearly'].map(s => [s, s]), x.repeat)}</select></label>
       <label>Repeat every (periods)<input name="interval" type="number" min="1" max="365" required value="${x.interval || 1}"></label>
@@ -791,7 +797,7 @@ function edit(id, defaultCat) {
         id: id || uid(),
         cat: fd.cat,
         sub: fd.sub || '',
-        date: fd.date || '',
+        date: combineDateTime(fd),
         priority: fd.priority || 'Medium',
         notes: fd.notes || '',
         repeat: fd.repeat || 'Once',
@@ -846,7 +852,7 @@ function edit(id, defaultCat) {
     const f = $('f');
     if (f) {
       const fd = Object.fromEntries(new FormData(f));
-      x.date = fd.date ?? x.date;
+      x.date = combineDateTime(fd) || x.date;
       x.priority = fd.priority ?? x.priority;
       x.notes = fd.notes ?? x.notes;
       x.name = fd.name ?? fd.entity ?? x.name;
