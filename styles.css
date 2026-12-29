@@ -704,6 +704,77 @@ textarea { min-height: 62px; resize: vertical }
   }
 }
 
+/* Custom Calendar Picker */
+.cal-trigger {
+  width: 100%;
+  justify-content: space-between;
+  font-weight: 450;
+  font-size: 14px;
+  color: var(--ink);
+  padding: 10px 13px;
+  text-align: left;
+}
+.cal-trigger.is-empty { color: #64748d }
+.cal-trigger .icon { color: #566883; width: 17px; height: 17px }
+.cal-popover {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: 296px;
+  padding: 14px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 24px 54px -12px #0c21493d, 0 2px 6px #0c214912;
+  color: var(--ink);
+  font-family: 'DM Sans', system-ui, sans-serif;
+  z-index: 999;
+}
+.cal-popover:popover-open { animation: open-dialog .22s var(--ease) }
+.cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px }
+.cal-head b { font-size: 15px; font-weight: 660; letter-spacing: -.02em }
+.cal-nav { display: flex; gap: 4px }
+.cal-nav button {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 9px;
+  font-size: 17px;
+  line-height: 1;
+  background: #f4f7fc;
+  border-color: transparent;
+  box-shadow: none;
+}
+.cal-wk,.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center }
+.cal-wk { margin-bottom: 4px }
+.cal-wk span { font-size: 11px; font-weight: 600; color: var(--muted); padding: 4px 0 }
+.cal-day {
+  height: 34px;
+  padding: 0;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink);
+}
+.cal-day.is-out { color: #9fb0c7 }
+.cal-day.is-today { background: var(--pale); color: var(--blue); font-weight: 700 }
+.cal-day.is-sel {
+  background: linear-gradient(165deg, #306ff9, #1e50de);
+  color: white;
+  font-weight: 650;
+  box-shadow: 0 4px 10px -3px #164ecc66;
+}
+@media (hover:hover) {
+  .cal-day:not(.is-sel):hover { background: var(--pale); color: var(--blue); border-color: transparent }
+  .cal-nav button:hover { background: var(--pale); color: var(--blue); border-color: transparent }
+}
+.cal-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line) }
+.cal-foot button { padding: 6px 12px; font-size: 13px; border-radius: 9px; box-shadow: none; border-color: transparent; background: transparent }
+.cal-foot .cal-today-btn { background: var(--pale); color: var(--blue); font-weight: 600 }
+
 @media (max-width: 1150px) {
   #app { --gutter: 4vw }
   .grid,.stats { gap: 16px }

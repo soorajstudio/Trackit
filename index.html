@@ -16,6 +16,7 @@
   <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="m3 3 18 18M9 5.5C17 3 22 12 22 12s-1.1 2-3 3.8M6 7C3.5 9 2 12 2 12s5 9 14 6M10 10a3 3 0 0 0 4 4"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6.5-6.5L20 12l-6.5 6.5"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l4 2.5"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
   <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5m0-9h11m-4-4 4 4-4 4"/></symbol>
   <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.8"/></symbol>
@@ -101,6 +102,7 @@
 </main>
 </div>
 <dialog id="modal" aria-labelledby="modal-title"></dialog>
+<div id="cal-popover" class="cal-popover" popover="auto"></div>
 <input type="file" id="upload" accept=".json" hidden>
 <script>
 const $ = id => document.getElementById(id);
@@ -604,13 +606,117 @@ function schedulePresetValue(repeat, interval) {
   return 'custom';
 }
 
+function formatCalDate(iso) {
+  if (!iso) return 'Select date';
+  const [y, m, d] = iso.split('-').map(Number);
+  if (!y || !m || !d) return iso;
+  return new Date(y, m - 1, d).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
 function dateTimeFields(val, dateLabel, timeLabel, required) {
   const [datePart, timePart] = (val || '').split('T');
   const req = required ? 'required' : '';
   return `<div class="two-col">
-    <label>${dateLabel}<input name="datePart" type="date" ${req} value="${esc(datePart || '')}"></label>
+    <label>${dateLabel}
+      <input name="datePart" type="hidden" value="${esc(datePart || '')}" data-req="${required ? '1' : ''}">
+      <button type="button" class="cal-trigger ${datePart ? '' : 'is-empty'}" onclick="openCal(this)">
+        <span>${esc(formatCalDate(datePart))}</span>
+        ${icon('calendar')}
+      </button>
+    </label>
     <label>${timeLabel}<input name="timePart" type="time" ${req} value="${esc((timePart || '').slice(0, 5))}"></label>
   </div>`;
+}
+
+let _calTarget = null, _calView = null;
+
+function openCal(btn) {
+  _calTarget = btn;
+  const inp = btn.parentElement.querySelector('input[name="datePart"]');
+  const val = inp?.value || '';
+  const now = new Date();
+  if (val) {
+    const [y, m] = val.split('-').map(Number);
+    _calView = { y, m: m - 1 };
+  } else {
+    _calView = { y: now.getFullYear(), m: now.getMonth() };
+  }
+  drawCal();
+  const pop = $('cal-popover');
+  if (pop.showPopover) pop.showPopover();
+  else pop.hidden = false;
+  const r = btn.getBoundingClientRect();
+  const pw = pop.offsetWidth || 296;
+  const ph = pop.offsetHeight || 340;
+  const left = Math.max(12, Math.min(r.left, innerWidth - pw - 12));
+  const top = r.bottom + 8 + ph > innerHeight - 12 ? Math.max(12, r.top - ph - 8) : r.bottom + 8;
+  pop.style.left = left + 'px';
+  pop.style.top = top + 'px';
+}
+
+function closeCal() {
+  const pop = $('cal-popover');
+  if (pop.hidePopover) { try { pop.hidePopover(); } catch {} }
+  else pop.hidden = true;
+}
+
+function shiftCalMonth(delta) {
+  _calView.m += delta;
+  if (_calView.m < 0) { _calView.m = 11; _calView.y--; }
+  else if (_calView.m > 11) { _calView.m = 0; _calView.y++; }
+  drawCal();
+}
+
+function pickCalDate(iso) {
+  if (!_calTarget) return;
+  const inp = _calTarget.parentElement.querySelector('input[name="datePart"]');
+  if (inp) inp.value = iso;
+  _calTarget.querySelector('span').textContent = formatCalDate(iso);
+  _calTarget.classList.toggle('is-empty', !iso);
+  closeCal();
+}
+
+function drawCal() {
+  const { y, m } = _calView;
+  const pop = $('cal-popover');
+  const inp = _calTarget?.parentElement.querySelector('input[name="datePart"]');
+  const selected = inp?.value || '';
+  const now = new Date();
+  const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const monthLabel = new Date(y, m, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  const firstDow = (new Date(y, m, 1).getDay() + 6) % 7;
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+  const prevDays = new Date(y, m, 0).getDate();
+  const cells = [];
+  for (let i = firstDow - 1; i >= 0; i--) {
+    const d = prevDays - i;
+    const pm = m === 0 ? 11 : m - 1, py = m === 0 ? y - 1 : y;
+    cells.push({ d, iso: `${py}-${String(pm + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`, out: true });
+  }
+  for (let d = 1; d <= daysInMonth; d++) {
+    cells.push({ d, iso: `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`, out: false });
+  }
+  while (cells.length < 42) {
+    const d = cells.length - (firstDow + daysInMonth) + 1;
+    const nm = m === 11 ? 0 : m + 1, ny = m === 11 ? y + 1 : y;
+    cells.push({ d, iso: `${ny}-${String(nm + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`, out: true });
+  }
+  pop.innerHTML = `
+    <div class="cal-head">
+      <b>${esc(monthLabel)}</b>
+      <div class="cal-nav">
+        <button type="button" onclick="shiftCalMonth(-1)" aria-label="Previous month">‹</button>
+        <button type="button" onclick="shiftCalMonth(1)" aria-label="Next month">›</button>
+      </div>
+    </div>
+    <div class="cal-wk">${['Mo','Tu','We','Th','Fr','Sa','Su'].map(w => `<span>${w}</span>`).join('')}</div>
+    <div class="cal-grid">
+      ${cells.map(c => `<button type="button" class="cal-day${c.out ? ' is-out' : ''}${c.iso === todayIso ? ' is-today' : ''}${c.iso === selected ? ' is-sel' : ''}" onclick="pickCalDate('${c.iso}')">${c.d}</button>`).join('')}
+    </div>
+    <div class="cal-foot">
+      <button type="button" onclick="pickCalDate('')">Clear</button>
+      <button type="button" class="cal-today-btn" onclick="pickCalDate('${todayIso}')">Today</button>
+    </div>`;
 }
 
 function combineDateTime(fd) {
@@ -791,6 +897,12 @@ function edit(id, defaultCat) {
     $('f').onsubmit = e => {
       e.preventDefault();
       const fd = Object.fromEntries(new FormData(e.target));
+      const dateInp = e.target.elements.datePart;
+      if (dateInp?.dataset.req === '1' && !fd.datePart) {
+        const trig = dateInp.parentElement.querySelector('.cal-trigger');
+        if (trig) openCal(trig);
+        return;
+      }
       const scenario = detectScenario(fd.cat);
       let y = {
         ...x,
