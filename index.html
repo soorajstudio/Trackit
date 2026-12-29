@@ -827,7 +827,7 @@ function closeTime() {
   else pop.hidden = true;
 }
 
-function applyTimeState() {
+function applyTimeState(redraw = true) {
   if (!_timeTarget) return;
   let h24 = _timeState.h12 % 12;
   if (_timeState.ap === 'PM') h24 += 12;
@@ -839,7 +839,23 @@ function applyTimeState() {
     txt.value = formatTimeDisplay(hhmm);
     txt.setCustomValidity('');
   }
-  drawTime();
+  if (redraw) drawTime();
+  else updateClockVisuals();
+}
+
+function updateClockVisuals() {
+  const pop = $('time-popover');
+  const isHr = _timeState.mode === 'hr';
+  const deg = isHr ? (_timeState.h12 % 12) * 30 : _timeState.min * 6;
+  const hand = pop.querySelector('.clock-hand');
+  if (hand) hand.style.transform = `rotate(${deg}deg)`;
+  const segs = pop.querySelectorAll('.clock-seg');
+  if (segs[0]) segs[0].textContent = String(_timeState.h12).padStart(2, '0');
+  if (segs[1]) segs[1].textContent = String(_timeState.min).padStart(2, '0');
+  const curVal = isHr ? _timeState.h12 : _timeState.min;
+  pop.querySelectorAll('.clock-num').forEach(el => {
+    el.classList.toggle('is-sel', +el.dataset.val === curVal);
+  });
 }
 
 function setTimePart(key, val) {
@@ -888,7 +904,7 @@ function handleDialPointer(e, advance) {
   } else {
     _timeState.min = Math.round(deg / 6) % 60;
   }
-  applyTimeState();
+  applyTimeState(advance);
 }
 
 function bindClockDial() {
@@ -940,7 +956,7 @@ function drawTime() {
         const y = 108 + r * Math.sin(rad);
         const active = isHr ? _timeState.h12 === n : _timeState.min === n;
         const label = isHr ? String(n) : String(n).padStart(2, '0');
-        return `<span class="clock-num${active ? ' is-sel' : ''}" style="left:${x}px;top:${y}px">${label}</span>`;
+        return `<span class="clock-num${active ? ' is-sel' : ''}" data-val="${n}" style="left:${x}px;top:${y}px">${label}</span>`;
       }).join('')}
     </div>
     <div class="cal-foot">

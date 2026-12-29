@@ -783,8 +783,8 @@ textarea { min-height: 62px; resize: vertical }
   .cal-day:not(.is-sel):hover { background: var(--pale); color: var(--blue); border-color: transparent }
   .cal-nav button:hover { background: var(--pale); color: var(--blue); border-color: transparent }
 }
-.cal-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line) }
-.cal-foot button { padding: 6px 12px; font-size: 13px; border-radius: 9px; box-shadow: none; border-color: transparent; background: transparent }
+.cal-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line) }
+.cal-foot button { padding: 6px 10px; font-size: 13px; border-radius: 9px; box-shadow: none; border-color: transparent; background: transparent; white-space: nowrap }
 .cal-foot .cal-today-btn { background: var(--pale); color: var(--blue); font-weight: 600 }
 
 /* Custom Clock Time Picker */
