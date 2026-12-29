@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Remember.</title>
+<title>Trackit.</title>
 <meta name="theme-color" content="#e7f3ff">
 <link rel="icon" href="assets/bell.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
@@ -35,7 +35,7 @@
 <section id="login-screen" class="login-wrap" hidden>
   <img class="landscape" src="assets/alpine-lake.webp" alt="" fetchpriority="high" width="1586" height="992">
   <div class="login-bar">
-    <h1 class="brand"><img src="assets/bell.svg" alt="" width="40" height="40"><span>Remember<span>.</span></span></h1>
+    <h1 class="brand"><img src="assets/bell.svg" alt="" width="40" height="40"><span>Trackit<span>.</span></span></h1>
     <div class="local-time">
       <svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>
       <time id="local-clock"></time><time id="local-date"></time>
@@ -81,7 +81,7 @@
 <div id="app" hidden>
 <header>
   <div class="app-bar">
-    <h1 class="brand"><img src="assets/bell.svg" alt="" width="40" height="40"><span>Remember<span>.</span></span></h1>
+    <h1 class="brand"><img src="assets/bell.svg" alt="" width="40" height="40"><span>Trackit<span>.</span></span></h1>
     <nav id="nav" aria-label="Main"></nav>
     <button class="logout" type="button" onclick="logout()"><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg>Logout</button>
   </div>
@@ -1092,7 +1092,7 @@ $('upload').onchange = async e => {
 function report() {
   let w = window.open('', '_blank');
   if (!w) { alert('Allow popups to export'); return; }
-  w.document.write(`<title>Remember report</title>
+  w.document.write(`<title>Trackit report</title>
     <style>
       @page { margin: 18mm }
       body { margin: 0 auto; max-width: 800px; font: 11pt/1.5 system-ui, sans-serif; color: #102447; overflow-wrap: anywhere }
@@ -1104,7 +1104,7 @@ function report() {
       p { color: #394e70; margin: 4pt 0; break-inside: avoid }
       b { color: #102447 }
     </style>
-    <h1>Remember — Full report</h1><p>` + new Date().toLocaleString() + '</p><h2>Categories</h2>' +
+    <h1>Trackit — Full report</h1><p>` + new Date().toLocaleString() + '</p><h2>Categories</h2>' +
     data.categories.map(c => '<p><b>' + esc(c.name) + '</b>: ' + c.subs.map(s => esc(s.name)).join(', ') + '</p>').join('') +
     '<h2>Reminders</h2>' + [...data.items, ...data.trash].map(x => '<section style="break-inside:avoid;border-bottom:1px solid #ccc"><h3>' + esc(x.name) + '</h3><p>' +
       esc(cat(x)?.name || 'General') + ' | ' + esc(x.repeat) + ' | ' + esc(x.priority) + ' | ' + (data.trash.includes(x) ? 'Deleted' : state(x)) + ' | ' + (x.date ? new Date(next(x)).toLocaleString() : 'No due date') + '</p><p>' + esc(x.notes) + '</p></section>').join(''));
