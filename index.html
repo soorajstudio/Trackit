@@ -478,10 +478,8 @@ function gameEventTags(catId, gameName) {
   return ['Weekly Rewards', 'Season Pass', 'Updates', 'Event'];
 }
 
-function pickEntity(btn, sc, catId, val) {
-  const box = btn.parentElement;
-  box.querySelectorAll('button').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
+function selectEntityDropdown(sel, sc, catId) {
+  const val = sel.value;
   const inp = document.querySelector('#f [name=entity]');
   if (val === '__other__') {
     inp.type = 'text';
@@ -549,14 +547,13 @@ function renderScenarioFields(x, catId) {
     const curEntity = m.entity || x.name || suggestions[0] || '';
     const isCustom = curEntity && !suggestions.some(s => s.toLowerCase() === curEntity.toLowerCase());
     return `
-      <div>
-        <small class="muted">${isManga ? 'Manga' : 'Anime'}</small>
-        <div class="cat-pills" style="margin-top:6px">
-          ${suggestions.map(s => `<button type="button" class="${curEntity.toLowerCase() === s.toLowerCase() ? 'active' : ''}" onclick="pickEntity(this,'${sc}','${catId}','${esc(s)}')">${esc(s)}</button>`).join('')}
-          <button type="button" class="${isCustom ? 'active' : ''}" onclick="pickEntity(this,'${sc}','${catId}','__other__')">＋ Other</button>
-        </div>
+      <label>${isManga ? 'Manga' : 'Anime'}
+        <select onchange="selectEntityDropdown(this,'${sc}','${catId}')">
+          ${suggestions.map(s => `<option value="${esc(s)}" ${!isCustom && curEntity.toLowerCase() === s.toLowerCase() ? 'selected' : ''}>${esc(s)}</option>`).join('')}
+          <option value="__other__" ${isCustom ? 'selected' : ''}>＋ Other...</option>
+        </select>
         <input name="entity" type="${isCustom ? 'text' : 'hidden'}" required placeholder="${isManga ? 'Enter manga name' : 'Enter anime name'}" value="${esc(curEntity)}" style="margin-top:8px;width:100%" oninput="applySeriesPeriod('${catId}', this.value)">
-      </div>
+      </label>
       <div class="two-col">
         <label>${isManga ? 'Chapter (optional)' : 'Episode / Season (optional)'}
           <input name="chapter" placeholder="${isManga ? 'e.g. Ch. 1135' : 'e.g. Ep 12'}" value="${esc(m.chapter || '')}">
@@ -591,14 +588,13 @@ function renderScenarioFields(x, catId) {
     const initialTags = gameEventTags(catId, curGame);
     const currentDetail = m.detail || (!m.entity ? x.name : '') || initialTags[0] || '';
     return `
-      <div>
-        <small class="muted">Game</small>
-        <div class="cat-pills" style="margin-top:6px">
-          ${suggestions.map(s => `<button type="button" class="${curGame.toLowerCase() === s.toLowerCase() ? 'active' : ''}" onclick="pickEntity(this,'games','${catId}','${esc(s)}')">${esc(s)}</button>`).join('')}
-          <button type="button" class="${isCustom ? 'active' : ''}" onclick="pickEntity(this,'games','${catId}','__other__')">＋ Other</button>
-        </div>
+      <label>Game
+        <select onchange="selectEntityDropdown(this,'games','${catId}')">
+          ${suggestions.map(s => `<option value="${esc(s)}" ${!isCustom && curGame.toLowerCase() === s.toLowerCase() ? 'selected' : ''}>${esc(s)}</option>`).join('')}
+          <option value="__other__" ${isCustom ? 'selected' : ''}>＋ Other...</option>
+        </select>
         <input name="entity" type="${isCustom ? 'text' : 'hidden'}" required placeholder="Enter game name" value="${esc(curGame)}" style="margin-top:8px;width:100%" oninput="updateGameChips('${catId}', this.value)">
-      </div>
+      </label>
       <div>
         <small class="muted">Reward / Event</small>
         <input type="hidden" name="detail" value="${esc(currentDetail)}">
