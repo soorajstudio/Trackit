@@ -399,11 +399,19 @@ function cards(previous = cardPositions()) {
     (!status || state(x) === status) &&
     (x.name.toLowerCase().includes(q) || (x.notes || '').toLowerCase().includes(q) || (x.meta?.entity || '').toLowerCase().includes(q))
   );
-  a.sort((a, b) =>
-    sort === 'name' ? a.name.localeCompare(b.name) :
-    sort === 'priority' ? ['High', 'Medium', 'Low'].indexOf(a.priority) - ['High', 'Medium', 'Low'].indexOf(b.priority) :
-    next(a) - next(b)
-  );
+  const nowMs = Date.now();
+  const dateRank = x => {
+    if (x.done) return 3;
+    if (!x.date) return 2;
+    return next(x) > nowMs ? 0 : 1;
+  };
+  a.sort((a, b) => {
+    if (sort === 'name') return a.name.localeCompare(b.name);
+    if (sort === 'priority') return ['High', 'Medium', 'Low'].indexOf(a.priority) - ['High', 'Medium', 'Low'].indexOf(b.priority);
+    const ra = dateRank(a), rb = dateRank(b);
+    if (ra !== rb) return ra - rb;
+    return ra === 1 ? next(b) - next(a) : next(a) - next(b);
+  });
   const groups = [];
   const groupMap = new Map();
   a.forEach(x => {
