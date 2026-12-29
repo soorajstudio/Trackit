@@ -656,9 +656,8 @@ function renderScenarioFields(x, catId) {
   }
 
   return `
-    <label>Name<input name="name" required value="${esc(x.name)}"></label>
-    <label>Date and time<input name="date" type="datetime-local" required value="${esc(x.date)}"></label>
     <label>Subcategory<select name="sub">${opts([['', 'General'], ...subs.map(s => [s.id, s.name])], x.sub)}</select></label>
+    <label>Date and time<input name="date" type="datetime-local" required value="${esc(x.date)}"></label>
     <div class="two-col">
       <label>Repeat<select name="repeat">${opts(['Once', 'Daily', 'Weekly', 'Monthly', 'Yearly'].map(s => [s, s]), x.repeat)}</select></label>
       <label>Repeat every (periods)<input name="interval" type="number" min="1" max="365" required value="${x.interval || 1}"></label>
@@ -752,7 +751,9 @@ function edit(id, defaultCat) {
         const matchedSub = subs.find(s => detail.toLowerCase().includes(s.name.toLowerCase()) || s.name.toLowerCase().includes(detail.split(' ')[0].toLowerCase()));
         if (matchedSub) y.sub = matchedSub.id;
       } else {
-        y.name = (fd.name || '').trim();
+        const cObj = catById(fd.cat);
+        const sObj = cObj?.subs.find(s => s.id === fd.sub);
+        y.name = sObj ? `${cObj.name} — ${sObj.name}` : (cObj?.name || 'General');
         y.meta = {};
       }
 
