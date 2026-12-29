@@ -547,7 +547,7 @@ function renderScenarioFields(x, catId) {
     const curEntity = m.entity || x.name || suggestions[0] || '';
     const isCustom = curEntity && !suggestions.some(s => s.toLowerCase() === curEntity.toLowerCase());
     return `
-      <label>${isManga ? 'Manga' : 'Anime'}
+      <label>Subcategory
         <select onchange="selectEntityDropdown(this,'${sc}','${catId}')">
           ${suggestions.map(s => `<option value="${esc(s)}" ${!isCustom && curEntity.toLowerCase() === s.toLowerCase() ? 'selected' : ''}>${esc(s)}</option>`).join('')}
           <option value="__other__" ${isCustom ? 'selected' : ''}>＋ Other...</option>
@@ -588,7 +588,7 @@ function renderScenarioFields(x, catId) {
     const initialTags = gameEventTags(catId, curGame);
     const currentDetail = m.detail || (!m.entity ? x.name : '') || initialTags[0] || '';
     return `
-      <label>Game
+      <label>Subcategory
         <select onchange="selectEntityDropdown(this,'games','${catId}')">
           ${suggestions.map(s => `<option value="${esc(s)}" ${!isCustom && curGame.toLowerCase() === s.toLowerCase() ? 'selected' : ''}>${esc(s)}</option>`).join('')}
           <option value="__other__" ${isCustom ? 'selected' : ''}>＋ Other...</option>
