@@ -397,12 +397,12 @@ main { padding-bottom: 64px; isolation: isolate }
   left: 50%;
   top: 0;
   width: 100vw;
-  height: calc(100% + 138px);
+  height: calc(100% + 310px);
   transform: translateX(-50%);
   background:
     linear-gradient(92deg, #e2f2ffeb, #e5f4ff35 65%),
     url('assets/alpine-lake.webp') center 63% / cover;
-  mask-image: linear-gradient(black 0% 42%, transparent 100%);
+  mask-image: linear-gradient(black 0% 58%, transparent 100%);
 }
 .page-head h2 {
   font-size: clamp(32px, 3vw, 42px);
