@@ -7,6 +7,7 @@
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:#101018;color:#eee;font:15px system-ui}
 ::-webkit-scrollbar{width:8px;height:8px}
 ::-webkit-scrollbar-track{background:#161520}
@@ -63,9 +64,14 @@ textarea{min-height:56px;resize:vertical}
 .sub-item-info{min-width:0}
 .sub-item-info b{display:block;font-size:14px}
 .sub-timer{background:#282538;color:#b4a2ff;font-size:12px;font-weight:600;padding:6px 10px;border-radius:8px;white-space:nowrap;flex-shrink:0;font-variant-numeric:tabular-nums}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:24px}
+.login-card{width:min(380px,100%);background:#1b1a25;border:1px solid #343143;border-radius:16px;padding:28px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.login-card h1{margin:0 0 4px}
+.login-card p{margin:0 0 20px;color:#aaa;font-size:14px}
+.login-error{color:#ff9b9b;font-size:13px;min-height:18px}
 @media print{
   body{background:white;color:black}
-  header,nav,.tools,.filters,button,dialog,.stats{display:none!important}
+  header,nav,.tools,.filters,button,dialog,.stats,.login-wrap{display:none!important}
   .tile{background:white;color:black;break-inside:avoid}
   .clock div,.clock-none{background:#eee}
   .clock b,.tag{color:black}
@@ -82,21 +88,81 @@ textarea{min-height:56px;resize:vertical}
 </style>
 </head>
 <body>
+<section id="login-screen" class="login-wrap" hidden>
+  <form id="login-form" class="login-card">
+    <h1>Remember.</h1>
+    <p>Sign in to access your reminders.</p>
+    <label>Username
+      <input id="login-user" name="username" autocomplete="username" required placeholder="Enter username">
+    </label>
+    <label>Password
+      <input id="login-pass" name="password" type="password" autocomplete="current-password" required placeholder="Enter password">
+    </label>
+    <div id="login-error" class="login-error" role="alert"></div>
+    <button type="submit" class="primary">Sign in</button>
+  </form>
+</section>
+<div id="app" hidden>
 <header>
   <div>
     <h1>Remember.</h1>
     <small>Make time for what matters.</small>
   </div>
-  <button class="primary" onclick="edit()">＋ Reminder</button>
+  <div class="row">
+    <button class="primary" onclick="edit()">＋ Reminder</button>
+    <button type="button" onclick="logout()">Logout</button>
+  </div>
 </header>
 <main>
   <nav id="nav"></nav>
   <div id="content"></div>
 </main>
+</div>
 <dialog id="modal"></dialog>
 <input type="file" id="upload" accept=".json" hidden>
 <script>
 const $ = id => document.getElementById(id);
+const AUTH_KEY = 'remember.auth';
+const DEFAULT_USER = 'sooraj';
+const DEFAULT_PASS = '122333';
+
+function isAuthed() {
+  return localStorage.getItem(AUTH_KEY) === DEFAULT_USER;
+}
+
+function showApp() {
+  $('login-screen').hidden = true;
+  $('app').hidden = false;
+  render();
+}
+
+function showLogin() {
+  $('app').hidden = true;
+  $('login-screen').hidden = false;
+  $('login-error').textContent = '';
+  $('login-form').reset();
+  $('login-user').focus();
+}
+
+function logout() {
+  if ($('modal').open) $('modal').close();
+  localStorage.removeItem(AUTH_KEY);
+  showLogin();
+}
+
+$('login-form').onsubmit = e => {
+  e.preventDefault();
+  const u = $('login-user').value.trim();
+  const p = $('login-pass').value;
+  if (u === DEFAULT_USER && p === DEFAULT_PASS) {
+    localStorage.setItem(AUTH_KEY, DEFAULT_USER);
+    showApp();
+  } else {
+    $('login-error').textContent = 'Invalid username or password.';
+    $('login-pass').value = '';
+    $('login-pass').focus();
+  }
+};
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);
 
@@ -953,7 +1019,8 @@ function report() {
   w.print();
 }
 
-render();
+if (isAuthed()) showApp();
+else showLogin();
 </script>
 </body>
 </html>
