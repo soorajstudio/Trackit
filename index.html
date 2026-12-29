@@ -1,0 +1,959 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Remember.</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#101018;color:#eee;font:15px system-ui}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:#161520}
+::-webkit-scrollbar-thumb{background:#343143;border-radius:8px}
+::-webkit-scrollbar-thumb:hover{background:#4a4660}
+header,main{max-width:1100px;margin:auto;padding:24px}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;color:#b4a2ff}
+small{color:#aaa}
+button,input,select,textarea{font:inherit;border:1px solid #393747;border-radius:10px;padding:9px 12px;background:#22212e;color:inherit;transition:border-color .15s,box-shadow .15s,background .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#a78bfa;box-shadow:0 0 0 3px rgba(167,139,250,.18)}
+button{cursor:pointer}
+button:hover{border-color:#a78bfa}
+.primary{background:#7656e8;color:white;border:0;font-weight:500}
+.primary:hover{background:#8568ee}
+nav,.tools,.filters{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.tile,dialog{background:#1b1a25;border:1px solid #343143;border-radius:16px;padding:20px;color:inherit}
+.clock{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:18px 0}
+.clock div{background:#282538;border-radius:9px;text-align:center;padding:10px 2px}
+.clock b{display:block;font-size:24px;color:#b4a2ff}
+.clock small{font-size:11px}
+.clock-none{background:#282538;border-radius:9px;text-align:center;padding:12px;margin:18px 0;color:#aaa;font-size:13px}
+.tile h2{font-size:20px;margin:12px 0 6px}
+.tag{color:#b4a2ff;font-size:12px}
+.meta-badge{display:inline-block;background:#282538;color:#d6ccff;font-size:12px;padding:3px 8px;border-radius:6px;margin:4px 4px 4px 0}
+.stats{display:flex;gap:12px;flex-wrap:wrap}
+.stats .tile{flex:1;min-width:100px}
+.stats b{display:block;font-size:28px}
+dialog{width:min(520px,94vw);max-height:92vh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(6,6,12,.72);backdrop-filter:blur(4px)}
+form{display:grid;gap:12px}
+label{display:grid;gap:6px;font-size:13px;color:#ccc}
+textarea{min-height:56px;resize:vertical}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
+.modal-head h2{margin:0;font-size:20px}
+.icon-close{padding:4px 10px;border-radius:8px;background:transparent;border-color:transparent;color:#aaa;font-size:18px;line-height:1}
+.icon-close:hover{background:#282538;color:#fff;border-color:transparent}
+.seg-pills{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg-pills button{padding:8px;font-size:13px;text-align:center}
+.seg-pills button.active{background:#7656e8;color:white;border-color:#7656e8}
+.modal-foot{display:flex;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid #2c293a}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.muted{color:#aaa}
+.active{border-color:#b4a2ff;color:#b4a2ff}
+.danger{color:#ff9b9b}
+.cat-pills{display:flex;gap:6px;flex-wrap:wrap}
+.cat-pills button{padding:6px 12px;font-size:13px;border-radius:20px}
+.cat-pills button.active{background:#7656e8;color:white;border-color:#7656e8}
+.sub-list{display:grid;gap:8px;margin-top:12px;border-top:1px solid #2c293a;padding-top:12px}
+.sub-item{background:#22212e;border:1px solid #343143;border-radius:10px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer}
+.sub-item:hover{border-color:#a78bfa}
+.sub-item-info{min-width:0}
+.sub-item-info b{display:block;font-size:14px}
+.sub-timer{background:#282538;color:#b4a2ff;font-size:12px;font-weight:600;padding:6px 10px;border-radius:8px;white-space:nowrap;flex-shrink:0;font-variant-numeric:tabular-nums}
+@media print{
+  body{background:white;color:black}
+  header,nav,.tools,.filters,button,dialog,.stats{display:none!important}
+  .tile{background:white;color:black;break-inside:avoid}
+  .clock div,.clock-none{background:#eee}
+  .clock b,.tag{color:black}
+  main{max-width:none}
+  .grid{display:block}
+  .tile{margin-bottom:12px}
+}
+@media(max-width:600px){
+  header,main{padding:15px}
+  header{align-items:flex-start}
+  .filters>*{max-width:100%}
+  .two-col{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Remember.</h1>
+    <small>Make time for what matters.</small>
+  </div>
+  <button class="primary" onclick="edit()">＋ Reminder</button>
+</header>
+<main>
+  <nav id="nav"></nav>
+  <div id="content"></div>
+</main>
+<dialog id="modal"></dialog>
+<input type="file" id="upload" accept=".json" hidden>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);
+
+const defaults = [
+  ['Manga', [{ name: 'One Piece', period: 'weekly' }, { name: 'Blue Lock', period: 'weekly' }]],
+  ['Anime', [{ name: 'Solo Leveling', period: 'weekly' }]],
+  ['Games', [
+    { name: 'eFootball', tags: ['50 coin reward', 'Updates', 'Selection Contract', 'Chance Deal'] },
+    { name: 'UNO', tags: ['Weekly Rewards', 'Season Pass', 'Updates'] }
+  ]],
+  ['Daily things', ['Buy from shop', 'Family requests', 'Personal tasks', 'Habits']],
+  ['Office', ['Meetings', 'Projects', 'Deadlines']],
+  ['Movies', ['OTT Release', 'Trailer Release', 'Theatre Release']],
+  ['Birthdays', ['Family', 'Friends']]
+].map(([name, subs], i) => ({
+  id: 'c' + i,
+  name,
+  subs: subs.map(s => typeof s === 'string' ? { id: uid(), name: s } : { id: uid(), ...s })
+}));
+
+let data;
+try { data = JSON.parse(localStorage.getItem('remember.v1')); } catch {}
+data = data || { categories: defaults, items: [], trash: [] };
+
+if (!data.migratedV2) {
+  const genericNames = {
+    manga: ['new chapters', 'reading list'],
+    anime: ['new episodes', 'upcoming seasons'],
+    games: ['releases', 'updates']
+  };
+  data.categories.forEach(c => {
+    const name = (c.name || '').toLowerCase();
+    const sc = name.includes('manga') ? 'manga' : name.includes('anime') ? 'anime' : name.includes('game') ? 'games' : null;
+    if (!sc) return;
+    c.subs = (c.subs || []).filter(s => !genericNames[sc].includes((s.name || '').toLowerCase()));
+    data.items.forEach(x => {
+      if (x.cat === c.id && x.meta?.entity) {
+        const ent = x.meta.entity.trim();
+        if (ent && !c.subs.some(s => s.name.toLowerCase() === ent.toLowerCase())) {
+          c.subs.push({ id: uid(), name: ent });
+        }
+      }
+    });
+    if (!c.subs.length) {
+      if (sc === 'manga') c.subs.push({ id: uid(), name: 'One Piece', period: 'weekly' }, { id: uid(), name: 'Blue Lock', period: 'weekly' });
+      if (sc === 'anime') c.subs.push({ id: uid(), name: 'Solo Leveling', period: 'weekly' });
+      if (sc === 'games') c.subs.push({ id: uid(), name: 'eFootball' }, { id: uid(), name: 'UNO' });
+    }
+    c.subs.forEach(s => {
+      if (sc === 'games' && !s.tags) {
+        s.tags = s.name.toLowerCase() === 'efootball'
+          ? ['50 coin reward', 'Updates', 'Selection Contract', 'Chance Deal']
+          : ['Weekly Rewards', 'Season Pass', 'Updates'];
+      }
+      if ((sc === 'manga' || sc === 'anime') && !s.tags) {
+        s.tags = sc === 'manga' ? ['New chapters', 'Reading list'] : ['New episodes', 'Upcoming seasons'];
+      }
+    });
+  });
+  data.migratedV2 = true;
+  localStorage.setItem('remember.v1', JSON.stringify(data));
+}
+
+let page = 'Dashboard', filter = '', sub = '', status = '', query = '', sort = 'date';
+
+function save() {
+  localStorage.setItem('remember.v1', JSON.stringify(data));
+  render();
+}
+
+function next(x) {
+  if (!x.date) return Infinity;
+  let a = new Date(x.date), n = Date.now();
+  if (isNaN(+a)) return Infinity;
+  if (x.repeat === 'Once' || a > n) return +a;
+  let k = Math.max(1, +x.interval || 1);
+  if (['Daily', 'Weekly'].includes(x.repeat)) {
+    let days = k * (x.repeat === 'Weekly' ? 7 : 1);
+    let i = Math.max(1, Math.floor((n - a) / 86400000 / days));
+    let d = new Date(a);
+    d.setDate(a.getDate() + i * days);
+    while (d <= n) d.setDate(d.getDate() + days);
+    return +d;
+  }
+  let months = k * (x.repeat === 'Yearly' ? 12 : 1);
+  let i = Math.max(1, Math.floor(((new Date(n).getFullYear() - a.getFullYear()) * 12 + new Date(n).getMonth() - a.getMonth()) / months));
+  for (;; i++) {
+    let d = new Date(a);
+    d.setDate(1);
+    d.setMonth(a.getMonth() + i * months);
+    d.setDate(Math.min(a.getDate(), new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
+    if (d > n) return +d;
+  }
+}
+
+function cat(x) {
+  return data.categories.find(c => c.id === x.cat);
+}
+
+function catById(id) {
+  return data.categories.find(c => c.id === id);
+}
+
+function state(x) {
+  if (x.done) return 'Completed';
+  if (!x.date) return 'Pending';
+  return next(x) <= Date.now() ? 'Overdue' : 'Upcoming';
+}
+
+function opts(arr, v) {
+  return arr.map(([id, n]) => `<option value="${esc(id)}" ${id === v ? 'selected' : ''}>${esc(n)}</option>`).join('');
+}
+
+function go(p) {
+  page = p;
+  render();
+}
+
+function render() {
+  $('nav').innerHTML = ['Dashboard', 'Categories', 'Recycle bin', 'Backup & Restore']
+    .map(p => `<button class="${page === p ? 'active' : ''}" onclick="go('${p}')">${p}</button>`).join('');
+
+  if (page === 'Categories') {
+    $('content').innerHTML = `<h2>Categories</h2>
+      <button class="primary" onclick="category()">＋ Category</button>
+      <div class="grid" style="margin-top:16px">
+        ${data.categories.map(c => `<section class="tile">
+          <h2>${esc(c.name)}</h2>
+          <div class="row" style="margin:10px 0">
+            ${c.subs.map(s => `<button onclick="editPreset('${c.id}','${s.id}')">${esc(s.name)}</button>`).join('')}
+            <button onclick="addPreset('${c.id}')" title="Add new">＋</button>
+          </div>
+        </section>`).join('')}
+      </div>`;
+    return;
+  }
+
+  if (page === 'Recycle bin') {
+    $('content').innerHTML = '<h2>Recycle bin</h2>' + (data.trash.map(x => `<div class="tile" style="margin-bottom:10px">${esc(x.name)} <button onclick="restore('${x.id}')">Restore</button> <button class="danger" onclick="purge('${x.id}')">Delete forever</button></div>`).join('') || '<p class="muted">Recycle bin is empty.</p>');
+    return;
+  }
+
+  if (page === 'Backup & Restore') {
+    $('content').innerHTML = `<h2>Keep your data safe</h2>
+      <div class="grid">
+        <div class="tile"><h2>JSON backup</h2><p>Download all reminders, categories and deleted reminders.</p><button onclick="backup()">Download backup</button></div>
+        <div class="tile"><h2>Restore backup</h2><p>Merge or replace your local data.</p><button onclick="$('upload').click()">Import JSON</button></div>
+        <div class="tile"><h2>PDF report</h2><p>Print all active reminders and categories to PDF.</p><button onclick="report()">Export PDF</button></div>
+      </div>`;
+    return;
+  }
+
+  $('content').innerHTML = `
+    <div class="stats">
+      ${[['Total', data.items.length], ['Recurring', data.items.filter(x => x.repeat !== 'Once').length], ['Completed', data.items.filter(x => x.done).length]]
+        .map(([n, v]) => `<div class="tile"><small>${n}</small><b>${v}</b></div>`).join('')}
+    </div>
+    <div class="filters">
+      <input placeholder="Search reminders" value="${esc(query)}" oninput="query=this.value;cards()">
+      <select onchange="filter=this.value;sub='';render()">${opts([['', 'All categories'], ...data.categories.map(c => [c.id, c.name])], filter)}</select>
+      <select onchange="sub=this.value;cards()">${opts([['', 'All subcategories'], ...(data.categories.find(c => c.id === filter)?.subs || []).map(s => [s.id, s.name])], sub)}</select>
+      <select onchange="status=this.value;cards()">${opts([['', 'All statuses'], ...['Upcoming', 'Pending', 'Overdue', 'Completed'].map(s => [s, s])], status)}</select>
+      <select onchange="sort=this.value;cards()">${opts([['date', 'Nearest countdown'], ['name', 'Name'], ['priority', 'Priority']], sort)}</select>
+    </div>
+    <div id="cards" class="grid"></div>`;
+  cards();
+}
+
+function cards() {
+  if (!$('cards')) return;
+  const q = query.toLowerCase();
+  let a = data.items.filter(x =>
+    (!filter || x.cat === filter) &&
+    (!sub || x.sub === sub) &&
+    (!status || state(x) === status) &&
+    (x.name.toLowerCase().includes(q) || (x.notes || '').toLowerCase().includes(q) || (x.meta?.entity || '').toLowerCase().includes(q))
+  );
+  a.sort((a, b) =>
+    sort === 'name' ? a.name.localeCompare(b.name) :
+    sort === 'priority' ? ['High', 'Medium', 'Low'].indexOf(a.priority) - ['High', 'Medium', 'Low'].indexOf(b.priority) :
+    next(a) - next(b)
+  );
+  const groups = [];
+  const groupMap = new Map();
+  a.forEach(x => {
+    const ent = (x.meta?.entity || '').trim().toLowerCase();
+    const key = (x.cat || '') + '::' + (ent ? 'e:' + ent : (x.sub ? 's:' + x.sub : 'c'));
+    if (!groupMap.has(key)) {
+      const g = { key, items: [] };
+      groupMap.set(key, g);
+      groups.push(g);
+    }
+    groupMap.get(key).items.push(x);
+  });
+
+  $('cards').innerHTML = groups.map(g => {
+    if (g.items.length === 1) {
+      const x = g.items[0];
+      const c = cat(x);
+      const sName = c?.subs.find(s => s.id === x.sub)?.name;
+      const tagText = [c?.name || 'Uncategorized', sName || (x.meta?.detail || 'General')].filter(Boolean).join(' / ');
+      const badges = [
+        x.meta?.entity ? `<span class="meta-badge">${esc(x.meta.entity)}</span>` : '',
+        x.meta?.platform ? `<span class="meta-badge">${esc(x.meta.platform)}</span>` : '',
+        x.meta?.forWho ? `<span class="meta-badge">For: ${esc(x.meta.forWho)}</span>` : '',
+        x.meta?.chapter ? `<span class="meta-badge">${esc(x.meta.chapter)}</span>` : ''
+      ].join('');
+      const scheduleLabel = x.repeat === 'Once' ? 'Once' : (x.interval > 1 ? `Every ${x.interval} ${x.repeat === 'Weekly' ? 'weeks' : x.repeat === 'Daily' ? 'days' : x.repeat === 'Monthly' ? 'months' : 'years'}` : x.repeat);
+      const clockHtml = x.date
+        ? `<div class="clock" data-id="${x.id}"></div><small>${new Date(next(x)).toLocaleString()}</small>`
+        : `<div class="clock-none">${x.done ? 'Completed' : 'No due date (anytime)'}</div>`;
+
+      return `<article class="tile">
+        <span class="tag">${esc(tagText)}</span>
+        <h2>${esc(x.name)}</h2>
+        ${badges ? `<div>${badges}</div>` : ''}
+        <small>${esc(scheduleLabel)} · ${esc(x.priority)} · ${state(x)}</small>
+        ${clockHtml}
+        ${x.notes ? `<p>${esc(x.notes)}</p>` : ''}
+        <div class="row" style="margin-top:12px">
+          <button onclick="edit('${x.id}')">Edit</button>
+          <button onclick="complete('${x.id}')">${x.done ? 'Reopen' : 'Complete'}</button>
+          <button class="danger" onclick="remove('${x.id}')">Delete</button>
+        </div>
+      </article>`;
+    }
+
+    const first = g.items[0];
+    const c = cat(first);
+    const sName = c?.subs.find(s => s.id === first.sub)?.name;
+    const title = first.meta?.entity || sName || c?.name || 'Reminders';
+    const tagText = [c?.name || 'Uncategorized', `${g.items.length} items`].join(' · ');
+    const nearest = g.items.find(x => x.date && !x.done) || g.items.find(x => x.date) || first;
+    const clockHtml = nearest.date
+      ? `<div class="clock" data-id="${nearest.id}"></div><small>Next: ${esc(nearest.meta?.detail || nearest.meta?.chapter || nearest.name)} · ${new Date(next(nearest)).toLocaleString()}</small>`
+      : `<div class="clock-none">No due dates</div>`;
+
+    return `<article class="tile">
+      <span class="tag">${esc(tagText)}</span>
+      <h2>${esc(title)}</h2>
+      ${clockHtml}
+      <div class="sub-list">
+        ${g.items.map(x => {
+          const label = x.meta?.detail || x.meta?.chapter || x.name;
+          const scheduleLabel = x.repeat === 'Once' ? 'Once' : (x.interval > 1 ? `Every ${x.interval} ${x.repeat === 'Weekly' ? 'weeks' : x.repeat === 'Daily' ? 'days' : x.repeat === 'Monthly' ? 'months' : 'years'}` : x.repeat);
+          const dateStr = x.date ? new Date(next(x)).toLocaleString() : 'Anytime';
+          return `<div class="sub-item" onclick="edit('${x.id}')" title="Click to edit, complete, or delete">
+            <div class="sub-item-info">
+              <b>${esc(label)}</b>
+              <small>${esc(dateStr)} · ${esc(scheduleLabel)} · ${state(x)}</small>
+            </div>
+            <span class="sub-timer" data-id="${x.id}"></span>
+          </div>`;
+        }).join('')}
+      </div>
+    </article>`;
+  }).join('') || '<p class="muted">No reminders here. Create one to get started.</p>';
+  tick();
+}
+
+function tick() {
+  document.querySelectorAll('.clock').forEach(el => {
+    let x = data.items.find(x => x.id === el.dataset.id);
+    if (!x || !x.date) return;
+    let t = Math.max(0, Math.floor((next(x) - Date.now()) / 1000));
+    el.innerHTML = x.done ? 'Completed' : [
+      [Math.floor(t / 86400), 'Days'],
+      [Math.floor(t / 3600) % 24, 'Hours'],
+      [Math.floor(t / 60) % 60, 'Mins'],
+      [t % 60, 'Secs']
+    ].map(([v, n]) => `<div><b>${String(v).padStart(2, '0')}</b><small>${n}</small></div>`).join('');
+  });
+  document.querySelectorAll('.sub-timer').forEach(el => {
+    let x = data.items.find(x => x.id === el.dataset.id);
+    if (!x) return;
+    if (x.done) { el.textContent = 'Completed'; return; }
+    if (!x.date) { el.textContent = 'Anytime'; return; }
+    let t = Math.max(0, Math.floor((next(x) - Date.now()) / 1000));
+    const d = Math.floor(t / 86400), h = Math.floor(t / 3600) % 24, m = Math.floor(t / 60) % 60, s = t % 60;
+    el.textContent = `${String(d).padStart(2, '0')}d ${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`;
+  });
+}
+setInterval(tick, 1000);
+
+function detectScenario(catId) {
+  const name = (catById(catId)?.name || '').toLowerCase();
+  if (name.includes('manga')) return 'manga';
+  if (name.includes('anime')) return 'anime';
+  if (name.includes('game')) return 'games';
+  if (name.includes('daily')) return 'daily';
+  if (name.includes('movie')) return 'movies';
+  return 'default';
+}
+
+function savedSuggestions(scenario, defaultsList) {
+  const set = new Set();
+  data.categories.forEach(c => {
+    if (detectScenario(c.id) === scenario) c.subs.forEach(s => set.add(s.name));
+  });
+  data.items.forEach(x => {
+    if (detectScenario(x.cat) === scenario && x.meta?.entity) set.add(x.meta.entity);
+  });
+  defaultsList.forEach(d => set.add(d));
+  return [...set];
+}
+
+function gameEventTags(catId, gameName) {
+  const c = catById(catId);
+  const g = (gameName || '').trim().toLowerCase();
+  const sub = c?.subs.find(s => s.name.toLowerCase() === g);
+  if (sub?.tags?.length) return sub.tags;
+  if (g === 'efootball') return ['50 coin reward', 'Updates', 'Selection Contract', 'Chance Deal'];
+  return ['Weekly Rewards', 'Season Pass', 'Updates', 'Event'];
+}
+
+function pickEntity(btn, sc, catId, val) {
+  const box = btn.parentElement;
+  box.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const inp = document.querySelector('#f [name=entity]');
+  if (val === '__other__') {
+    inp.type = 'text';
+    inp.value = '';
+    inp.focus();
+  } else {
+    inp.type = 'hidden';
+    inp.value = val;
+    if (sc === 'games') updateGameChips(catId, val);
+    if (sc === 'manga' || sc === 'anime') applySeriesPeriod(catId, val);
+  }
+}
+
+function selectPriority(btn, val) {
+  btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelector('#f [name=priority]').value = val;
+}
+
+function selectGameChip(btn) {
+  const box = $('game-chips');
+  if (box) box.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const inp = document.querySelector('#f [name=detail]');
+  if (inp) inp.value = btn.textContent;
+}
+
+function updateGameChips(catId, gameName) {
+  const box = $('game-chips');
+  const inp = document.querySelector('#f [name=detail]');
+  if (!box || !inp) return;
+  const tags = gameEventTags(catId, gameName);
+  if (!tags.includes(inp.value)) inp.value = tags[0] || '';
+  box.innerHTML = tags.map(t => `<button type="button" class="${inp.value === t ? 'active' : ''}" onclick="selectGameChip(this)">${esc(t)}</button>`).join('');
+}
+
+function applySeriesPeriod(catId, seriesName) {
+  const c = catById(catId);
+  const sub = c?.subs.find(s => s.name.toLowerCase() === (seriesName || '').trim().toLowerCase());
+  const sel = document.querySelector('#f [name=schedulePreset]');
+  if (sub?.period && sel) {
+    sel.value = sub.period;
+    toggleCustomSchedule(sub.period);
+  }
+}
+
+function schedulePresetValue(repeat, interval) {
+  const k = Math.max(1, +interval || 1);
+  if (repeat === 'Once') return 'once';
+  if (repeat === 'Weekly' && k === 1) return 'weekly';
+  if (repeat === 'Weekly' && k === 2) return 'biweekly';
+  if (repeat === 'Monthly' && k === 1) return 'monthly';
+  return 'custom';
+}
+
+function renderScenarioFields(x, catId) {
+  const sc = detectScenario(catId);
+  const subs = catById(catId)?.subs || [];
+  const m = x.meta || {};
+  const preset = schedulePresetValue(x.repeat, x.interval);
+
+  if (sc === 'manga' || sc === 'anime') {
+    const isManga = sc === 'manga';
+    const suggestions = savedSuggestions(sc, isManga ? ['One Piece', 'Blue Lock'] : ['Solo Leveling']);
+    const curEntity = m.entity || x.name || suggestions[0] || '';
+    const isCustom = curEntity && !suggestions.some(s => s.toLowerCase() === curEntity.toLowerCase());
+    return `
+      <div>
+        <small class="muted">${isManga ? 'Manga' : 'Anime'}</small>
+        <div class="cat-pills" style="margin-top:6px">
+          ${suggestions.map(s => `<button type="button" class="${curEntity.toLowerCase() === s.toLowerCase() ? 'active' : ''}" onclick="pickEntity(this,'${sc}','${catId}','${esc(s)}')">${esc(s)}</button>`).join('')}
+          <button type="button" class="${isCustom ? 'active' : ''}" onclick="pickEntity(this,'${sc}','${catId}','__other__')">＋ Other</button>
+        </div>
+        <input name="entity" type="${isCustom ? 'text' : 'hidden'}" required placeholder="${isManga ? 'Enter manga name' : 'Enter anime name'}" value="${esc(curEntity)}" style="margin-top:8px;width:100%" oninput="applySeriesPeriod('${catId}', this.value)">
+      </div>
+      <div class="two-col">
+        <label>${isManga ? 'Chapter (optional)' : 'Episode / Season (optional)'}
+          <input name="chapter" placeholder="${isManga ? 'e.g. Ch. 1135' : 'e.g. Ep 12'}" value="${esc(m.chapter || '')}">
+        </label>
+        <label>Issue time period
+          <select name="schedulePreset" onchange="toggleCustomSchedule(this.value)">
+            <option value="weekly" ${preset === 'weekly' ? 'selected' : ''}>Weekly (7 days)</option>
+            <option value="biweekly" ${preset === 'biweekly' ? 'selected' : ''}>Bi-weekly (2 wks)</option>
+            <option value="monthly" ${preset === 'monthly' ? 'selected' : ''}>Monthly</option>
+            <option value="once" ${preset === 'once' ? 'selected' : ''}>One-time</option>
+            <option value="custom" ${preset === 'custom' ? 'selected' : ''}>Custom...</option>
+          </select>
+        </label>
+      </div>
+      <div id="custom-sched" class="two-col" style="display:${preset === 'custom' ? 'grid' : 'none'}">
+        <label>Repeat type
+          <select name="repeat">${opts(['Daily', 'Weekly', 'Monthly', 'Yearly'].map(s => [s, s]), x.repeat === 'Once' ? 'Weekly' : x.repeat)}</select>
+        </label>
+        <label>Every (periods)
+          <input name="interval" type="number" min="1" max="365" value="${x.interval || 1}">
+        </label>
+      </div>
+      <label>Next ${isManga ? 'chapter' : 'episode'} release date & time
+        <input name="date" type="datetime-local" required value="${esc(x.date)}">
+      </label>`;
+  }
+
+  if (sc === 'games') {
+    const suggestions = savedSuggestions('games', ['eFootball', 'UNO']);
+    const curGame = m.entity || suggestions[0] || '';
+    const isCustom = curGame && !suggestions.some(s => s.toLowerCase() === curGame.toLowerCase());
+    const initialTags = gameEventTags(catId, curGame);
+    const currentDetail = m.detail || (!m.entity ? x.name : '') || initialTags[0] || '';
+    return `
+      <div>
+        <small class="muted">Game</small>
+        <div class="cat-pills" style="margin-top:6px">
+          ${suggestions.map(s => `<button type="button" class="${curGame.toLowerCase() === s.toLowerCase() ? 'active' : ''}" onclick="pickEntity(this,'games','${catId}','${esc(s)}')">${esc(s)}</button>`).join('')}
+          <button type="button" class="${isCustom ? 'active' : ''}" onclick="pickEntity(this,'games','${catId}','__other__')">＋ Other</button>
+        </div>
+        <input name="entity" type="${isCustom ? 'text' : 'hidden'}" required placeholder="Enter game name" value="${esc(curGame)}" style="margin-top:8px;width:100%" oninput="updateGameChips('${catId}', this.value)">
+      </div>
+      <div>
+        <small class="muted">Reward / Event</small>
+        <input type="hidden" name="detail" value="${esc(currentDetail)}">
+        <div id="game-chips" class="cat-pills" style="margin-top:6px">
+          ${initialTags.map(t => `<button type="button" class="${currentDetail === t ? 'active' : ''}" onclick="selectGameChip(this)">${esc(t)}</button>`).join('')}
+        </div>
+      </div>
+      <div class="two-col">
+        <label>Ending date & time
+          <input name="date" type="datetime-local" required value="${esc(x.date)}">
+        </label>
+        <label>Repeat
+          <select name="repeat">${opts(['Once', 'Daily', 'Weekly', 'Monthly'].map(s => [s, s]), x.repeat)}</select>
+        </label>
+      </div>`;
+  }
+
+  if (sc === 'daily') {
+    return `
+      <label>What do you need to remember?
+        <input name="name" required placeholder="e.g. Buy milk & bread from shop, Pay bill" value="${esc(x.name)}">
+      </label>
+      <div class="two-col">
+        <label>Type<select name="sub">${opts([['', 'General'], ...subs.map(s => [s.id, s.name])], x.sub)}</select></label>
+        <label>Requested by / For (optional)
+          <input name="forWho" placeholder="e.g. Mom, Family, Home" value="${esc(m.forWho || '')}">
+        </label>
+      </div>
+      <label>Due date & time (optional — leave blank for anytime)
+        <input name="date" type="datetime-local" value="${esc(x.date)}">
+      </label>
+      <div class="two-col">
+        <label>Repeat<select name="repeat">${opts(['Once', 'Daily', 'Weekly', 'Monthly', 'Yearly'].map(s => [s, s]), x.repeat)}</select></label>
+        <label>Every (periods)<input name="interval" type="number" min="1" max="365" value="${x.interval || 1}"></label>
+      </div>`;
+  }
+
+  if (sc === 'movies') {
+    const releaseTypes = ['OTT Release', 'Trailer Release', 'Theatre Release', 'Teaser / Promo'];
+    return `
+      <label>Movie name
+        <input name="entity" required placeholder="e.g. Interstellar, Pushpa 2" value="${esc(m.entity || x.name)}">
+      </label>
+      <div class="two-col">
+        <label>Release type
+          <select name="detail">${opts(releaseTypes.map(t => [t, t]), m.detail || 'OTT Release')}</select>
+        </label>
+        <label>Platform / Channel (optional)
+          <input name="platform" placeholder="e.g. Netflix, Prime, YouTube" value="${esc(m.platform || '')}">
+        </label>
+      </div>
+      <label>Release date & time
+        <input name="date" type="datetime-local" required value="${esc(x.date)}">
+      </label>`;
+  }
+
+  return `
+    <label>Name<input name="name" required value="${esc(x.name)}"></label>
+    <label>Date and time<input name="date" type="datetime-local" required value="${esc(x.date)}"></label>
+    <label>Subcategory<select name="sub">${opts([['', 'General'], ...subs.map(s => [s.id, s.name])], x.sub)}</select></label>
+    <div class="two-col">
+      <label>Repeat<select name="repeat">${opts(['Once', 'Daily', 'Weekly', 'Monthly', 'Yearly'].map(s => [s, s]), x.repeat)}</select></label>
+      <label>Repeat every (periods)<input name="interval" type="number" min="1" max="365" required value="${x.interval || 1}"></label>
+    </div>`;
+}
+
+function toggleCustomSchedule(val) {
+  const el = $('custom-sched');
+  if (el) el.style.display = val === 'custom' ? 'grid' : 'none';
+}
+
+function edit(id, defaultCat) {
+  const existing = data.items.find(x => x.id === id);
+  let x = existing ? JSON.parse(JSON.stringify(existing)) : {
+    name: '', date: '', repeat: 'Once', interval: 1, priority: 'Medium', notes: '', cat: defaultCat ?? filter ?? '', sub: '', meta: {}
+  };
+
+  function drawForm(selectedCat) {
+    x.cat = selectedCat;
+    const sc = detectScenario(selectedCat);
+    $('modal').innerHTML = `<form id="f">
+      <div class="modal-head">
+        <h2>${id ? 'Edit' : 'New'} reminder</h2>
+        <button type="button" class="icon-close" onclick="$('modal').close()" title="Close">×</button>
+      </div>
+      <label>Category
+        <select name="cat" onchange="window._switchCat(this.value)">
+          ${opts([['', 'General'], ...data.categories.map(c => [c.id, c.name])], selectedCat)}
+        </select>
+      </label>
+      <div id="scenario-fields" style="display:grid;gap:12px">${renderScenarioFields(x, selectedCat)}</div>
+      <div>
+        <small class="muted">Priority</small>
+        <input type="hidden" name="priority" value="${esc(x.priority)}">
+        <div class="seg-pills" style="margin-top:6px">
+          ${['Low', 'Medium', 'High'].map(p => `<button type="button" class="${x.priority === p ? 'active' : ''}" onclick="selectPriority(this,'${p}')">${p}</button>`).join('')}
+        </div>
+      </div>
+      <label>Notes<textarea name="notes" placeholder="${sc === 'daily' ? 'Shop list items, extra details...' : 'Any extra notes...'}">${esc(x.notes)}</textarea></label>
+      <div class="modal-foot">
+        <button class="primary">Save reminder</button>
+        ${id ? `<button type="button" onclick="$('modal').close();complete('${id}')">${x.done ? 'Reopen' : 'Complete'}</button><button type="button" class="danger" onclick="$('modal').close();remove('${id}')">Delete</button>` : ''}
+        <button type="button" onclick="$('modal').close()">Cancel</button>
+      </div>
+    </form>`;
+
+    $('f').onsubmit = e => {
+      e.preventDefault();
+      const fd = Object.fromEntries(new FormData(e.target));
+      const scenario = detectScenario(fd.cat);
+      let y = {
+        ...x,
+        id: id || uid(),
+        cat: fd.cat,
+        sub: fd.sub || '',
+        date: fd.date || '',
+        priority: fd.priority || 'Medium',
+        notes: fd.notes || '',
+        repeat: fd.repeat || 'Once',
+        interval: Math.max(1, +fd.interval || 1),
+        meta: { ...(x.meta || {}) }
+      };
+
+      if (scenario === 'manga' || scenario === 'anime') {
+        const entity = (fd.entity || '').trim();
+        const chapter = (fd.chapter || '').trim();
+        y.meta = { entity, chapter };
+        y.name = chapter ? `${entity} — ${chapter}` : entity;
+        if (fd.schedulePreset === 'weekly') { y.repeat = 'Weekly'; y.interval = 1; }
+        else if (fd.schedulePreset === 'biweekly') { y.repeat = 'Weekly'; y.interval = 2; }
+        else if (fd.schedulePreset === 'monthly') { y.repeat = 'Monthly'; y.interval = 1; }
+        else if (fd.schedulePreset === 'once') { y.repeat = 'Once'; y.interval = 1; }
+      } else if (scenario === 'games') {
+        const entity = (fd.entity || '').trim();
+        const detail = (fd.detail || '').trim();
+        y.meta = { entity, detail };
+        y.name = detail ? `${entity} — ${detail}` : entity;
+      } else if (scenario === 'daily') {
+        y.name = (fd.name || '').trim();
+        y.meta = { forWho: (fd.forWho || '').trim() };
+      } else if (scenario === 'movies') {
+        const entity = (fd.entity || '').trim();
+        const detail = (fd.detail || '').trim();
+        const platform = (fd.platform || '').trim();
+        y.meta = { entity, detail, platform };
+        y.name = detail ? `${entity} (${detail})` : entity;
+        y.repeat = 'Once';
+        y.interval = 1;
+        // Auto-match subcategory if Theatre or OTT exists
+        const subs = catById(fd.cat)?.subs || [];
+        const matchedSub = subs.find(s => detail.toLowerCase().includes(s.name.toLowerCase()) || s.name.toLowerCase().includes(detail.split(' ')[0].toLowerCase()));
+        if (matchedSub) y.sub = matchedSub.id;
+      } else {
+        y.name = (fd.name || '').trim();
+        y.meta = {};
+      }
+
+      if (id) data.items = data.items.map(a => a.id === id ? y : a);
+      else data.items.push(y);
+      $('modal').close();
+      save();
+    };
+  }
+
+  window._switchCat = newCat => {
+    const f = $('f');
+    if (f) {
+      const fd = Object.fromEntries(new FormData(f));
+      x.date = fd.date ?? x.date;
+      x.priority = fd.priority ?? x.priority;
+      x.notes = fd.notes ?? x.notes;
+      x.name = fd.name ?? fd.entity ?? x.name;
+    }
+    x.sub = '';
+    drawForm(newCat);
+  };
+
+  drawForm(x.cat);
+  $('modal').showModal();
+}
+
+function complete(id) {
+  let x = data.items.find(x => x.id === id);
+  if (x.repeat !== 'Once' && x.date && !x.done) {
+    let d;
+    if (new Date(x.date) > Date.now()) {
+      let a = new Date(x.date);
+      if (x.repeat === 'Daily' || x.repeat === 'Weekly') a.setDate(a.getDate() + x.interval * (x.repeat === 'Weekly' ? 7 : 1));
+      else {
+        let day = a.getDate();
+        a.setDate(1);
+        a.setMonth(a.getMonth() + x.interval * (x.repeat === 'Yearly' ? 12 : 1));
+        a.setDate(Math.min(day, new Date(a.getFullYear(), a.getMonth() + 1, 0).getDate()));
+      }
+      d = a;
+    } else d = new Date(next(x));
+    x.date = new Date(+d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  } else x.done = !x.done;
+  save();
+}
+
+function remove(id) {
+  data.trash.push(data.items.find(x => x.id === id));
+  data.items = data.items.filter(x => x.id !== id);
+  save();
+}
+
+function restore(id) {
+  data.items.push(data.trash.find(x => x.id === id));
+  data.trash = data.trash.filter(x => x.id !== id);
+  save();
+}
+
+function purge(id) {
+  if (confirm('Permanently delete?')) {
+    data.trash = data.trash.filter(x => x.id !== id);
+    save();
+  }
+}
+
+function category(id, sid) {
+  let c = data.categories.find(c => c.id === id), s = c?.subs.find(s => s.id === sid);
+  let name = prompt(sid ? 'Subcategory name' : 'Category name', sid ? s?.name || '' : c?.name || '');
+  if (name === null || !name.trim()) return;
+  if (sid) {
+    if (s) s.name = name;
+    else c.subs.push({ id: uid(), name });
+  } else if (c) c.name = name;
+  else data.categories.push({ id: uid(), name, subs: [] });
+  save();
+}
+
+function addPreset(catId) {
+  const c = data.categories.find(c => c.id === catId);
+  if (!c) return;
+  const sc = detectScenario(catId);
+  const label = sc === 'games' ? 'Game name (e.g. eFootball, UNO)' : sc === 'manga' ? 'Manga name (e.g. One Piece, Blue Lock)' : sc === 'anime' ? 'Anime name' : 'Option name';
+  const name = prompt(label);
+  if (!name || !name.trim()) return;
+  const item = { id: uid(), name: name.trim() };
+  if (sc === 'games') {
+    item.tags = name.trim().toLowerCase() === 'efootball'
+      ? ['50 coin reward', 'Updates', 'Selection Contract', 'Chance Deal']
+      : ['Weekly Rewards', 'Season Pass', 'Updates'];
+  } else if (sc === 'manga' || sc === 'anime') {
+    item.period = 'weekly';
+  }
+  c.subs.push(item);
+  save();
+  if (sc === 'games' || sc === 'manga' || sc === 'anime') editPreset(catId, item.id);
+}
+
+function editPreset(catId, subId) {
+  const c = data.categories.find(c => c.id === catId);
+  const s = c?.subs.find(s => s.id === subId);
+  if (!c || !s) return;
+  const sc = detectScenario(catId);
+
+  if (sc === 'games') {
+    if (!Array.isArray(s.tags)) {
+      s.tags = s.name.toLowerCase() === 'efootball'
+        ? ['50 coin reward', 'Updates', 'Selection Contract', 'Chance Deal']
+        : ['Weekly Rewards', 'Season Pass', 'Updates'];
+    }
+    const draw = () => {
+      $('modal').innerHTML = `<form id="pf">
+        <h2>${esc(c.name)} — ${esc(s.name)}</h2>
+        <label>Game name<input name="name" required value="${esc(s.name)}"></label>
+        <div>
+          <small class="muted">Reward / Event options (shown when adding a reminder)</small>
+          <div class="row" style="margin:8px 0">
+            ${s.tags.map((t, i) => `<button type="button" onclick="window._delTag(${i})" title="Click to remove">${esc(t)} ×</button>`).join('') || '<small class="muted">No options yet.</small>'}
+          </div>
+          <div class="row">
+            <input id="new-tag" placeholder="e.g. 50 coin reward, Selection Contract" style="flex:1">
+            <button type="button" onclick="window._addTag()">＋ Add</button>
+          </div>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="primary">Save</button>
+          <button type="button" class="danger" onclick="if(confirm('Remove ${esc(s.name)}?')){data.categories.find(x=>x.id==='${c.id}').subs=data.categories.find(x=>x.id==='${c.id}').subs.filter(x=>x.id!=='${s.id}');$('modal').close();save()}">Delete</button>
+          <button type="button" onclick="$('modal').close()">Cancel</button>
+        </div>
+      </form>`;
+      $('pf').onsubmit = e => {
+        e.preventDefault();
+        s.name = $('pf').elements.name.value.trim() || s.name;
+        $('modal').close();
+        save();
+      };
+    };
+    window._addTag = () => {
+      const inp = $('new-tag');
+      const v = inp.value.trim();
+      if (v && !s.tags.includes(v)) { s.tags.push(v); save(); draw(); }
+    };
+    window._delTag = idx => { s.tags.splice(idx, 1); save(); draw(); };
+    draw();
+    $('modal').showModal();
+    return;
+  }
+
+  if (sc === 'manga' || sc === 'anime') {
+    if (!Array.isArray(s.tags)) {
+      s.tags = sc === 'manga' ? ['New chapters', 'Reading list'] : ['New episodes', 'Upcoming seasons'];
+    }
+    const draw = () => {
+      $('modal').innerHTML = `<form id="pf">
+        <h2>${esc(c.name)} — ${esc(s.name)}</h2>
+        <label>${sc === 'manga' ? 'Manga' : 'Anime'} name<input name="name" required value="${esc(s.name)}"></label>
+        <label>Default issue time period
+          <select name="period">
+            <option value="weekly" ${s.period === 'weekly' ? 'selected' : ''}>Weekly (Every 7 days)</option>
+            <option value="biweekly" ${s.period === 'biweekly' ? 'selected' : ''}>Bi-weekly (Every 2 weeks)</option>
+            <option value="monthly" ${s.period === 'monthly' ? 'selected' : ''}>Monthly</option>
+            <option value="once" ${s.period === 'once' ? 'selected' : ''}>One-time / Irregular</option>
+          </select>
+        </label>
+        <div>
+          <small class="muted">Options inside ${esc(s.name)}</small>
+          <div class="row" style="margin:8px 0">
+            ${s.tags.map((t, i) => `<button type="button" onclick="window._delTag(${i})" title="Click to remove">${esc(t)} ×</button>`).join('') || '<small class="muted">No options yet.</small>'}
+          </div>
+          <div class="row">
+            <input id="new-tag" placeholder="${sc === 'manga' ? 'e.g. New chapters, Reading list' : 'e.g. New episodes, Upcoming seasons'}" style="flex:1">
+            <button type="button" onclick="window._addTag()">＋ Add</button>
+          </div>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="primary">Save</button>
+          <button type="button" class="danger" onclick="if(confirm('Remove ${esc(s.name)}?')){data.categories.find(x=>x.id==='${c.id}').subs=data.categories.find(x=>x.id==='${c.id}').subs.filter(x=>x.id!=='${s.id}');$('modal').close();save()}">Delete</button>
+          <button type="button" onclick="$('modal').close()">Cancel</button>
+        </div>
+      </form>`;
+      $('pf').onsubmit = e => {
+        e.preventDefault();
+        s.name = $('pf').elements.name.value.trim() || s.name;
+        s.period = $('pf').elements.period.value;
+        $('modal').close();
+        save();
+      };
+    };
+    window._addTag = () => {
+      const v = $('new-tag').value.trim();
+      if (v && !s.tags.includes(v)) { s.tags.push(v); save(); draw(); }
+    };
+    window._delTag = idx => { s.tags.splice(idx, 1); save(); draw(); };
+    draw();
+    $('modal').showModal();
+    return;
+  }
+
+  const name = prompt('Option name', s.name);
+  if (name === null) return;
+  if (!name.trim()) {
+    if (confirm(`Delete "${s.name}"?`)) { c.subs = c.subs.filter(x => x.id !== s.id); save(); }
+    return;
+  }
+  s.name = name.trim();
+  save();
+}
+
+function removeSub(id, sid) {
+  if (confirm('Delete subcategory? Reminders will be kept.')) {
+    let c = data.categories.find(c => c.id === id);
+    c.subs = c.subs.filter(s => s.id !== sid);
+    save();
+  }
+}
+
+function removeCategory(id) {
+  if (confirm('Delete category? Reminders will be kept as uncategorized.')) {
+    data.categories = data.categories.filter(c => c.id !== id);
+    save();
+  }
+}
+
+function backup() {
+  let a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+  a.download = 'remember-backup.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+$('upload').onchange = async e => {
+  try {
+    let d = JSON.parse(await e.target.files[0].text());
+    if (!Array.isArray(d.items) || !Array.isArray(d.categories) || !Array.isArray(d.trash) ||
+        !d.categories.every(c => typeof c.name === 'string' && Array.isArray(c.subs)) ||
+        !d.items.every(x => typeof x.name === 'string' && (!x.date || Number.isFinite(+new Date(x.date))) && ['Once', 'Daily', 'Weekly', 'Monthly', 'Yearly'].includes(x.repeat))) {
+      throw Error();
+    }
+    let mode = prompt('Type MERGE or REPLACE (replace removes existing data).', 'MERGE');
+    if (mode === 'REPLACE') { backup(); data = d; }
+    else if (mode === 'MERGE') {
+      for (let k of ['items', 'categories', 'trash']) {
+        let ids = new Set(data[k].map(x => x.id));
+        data[k].push(...d[k].filter(x => !ids.has(x.id)));
+      }
+    } else return;
+    save();
+  } catch {
+    alert('Invalid backup file');
+  } finally {
+    e.target.value = '';
+  }
+};
+
+function report() {
+  let w = window.open('', '_blank');
+  if (!w) { alert('Allow popups to export'); return; }
+  w.document.write('<title>Remember report</title><h1>Remember — Full report</h1><p>' + new Date().toLocaleString() + '</p><h2>Categories</h2>' +
+    data.categories.map(c => '<p><b>' + esc(c.name) + '</b>: ' + c.subs.map(s => esc(s.name)).join(', ') + '</p>').join('') +
+    '<h2>Reminders</h2>' + [...data.items, ...data.trash].map(x => '<section style="break-inside:avoid;border-bottom:1px solid #ccc"><h3>' + esc(x.name) + '</h3><p>' +
+      esc(cat(x)?.name || 'General') + ' | ' + esc(x.repeat) + ' | ' + esc(x.priority) + ' | ' + (data.trash.includes(x) ? 'Deleted' : state(x)) + ' | ' + (x.date ? new Date(next(x)).toLocaleString() : 'No due date') + '</p><p>' + esc(x.notes) + '</p></section>').join(''));
+  w.document.close();
+  w.print();
+}
+
+render();
+</script>
+</body>
+</html>
