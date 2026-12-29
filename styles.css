@@ -775,58 +775,111 @@ textarea { min-height: 62px; resize: vertical }
 .cal-foot button { padding: 6px 12px; font-size: 13px; border-radius: 9px; box-shadow: none; border-color: transparent; background: transparent }
 .cal-foot .cal-today-btn { background: var(--pale); color: var(--blue); font-weight: 600 }
 
-/* Custom Time Picker */
+/* Custom Clock Time Picker */
 .time-popover {
   position: fixed;
   inset: auto;
   margin: 0;
-  width: 256px;
-  padding: 14px;
+  width: 276px;
+  padding: 16px;
   background: white;
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: 20px;
   box-shadow: 0 24px 54px -12px #0c21493d, 0 2px 6px #0c214912;
   color: var(--ink);
   font-family: 'DM Sans', system-ui, sans-serif;
   z-index: 999;
 }
 .time-popover:popover-open { animation: open-dialog .22s var(--ease) }
-.time-heads { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; margin-bottom: 6px }
-.time-heads span { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .03em }
-.time-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px }
-.time-col {
-  display: grid;
-  gap: 3px;
-  max-height: 196px;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: #c1d1e9 transparent;
-  padding: 2px;
-  background: #f6f9fe;
-  border-radius: 12px;
-}
-.time-ap { align-content: start }
-.time-opt {
-  height: 32px;
-  padding: 0;
-  border-radius: 8px;
-  font-size: 13.5px;
-  font-weight: 550;
+.clock-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px }
+.clock-readout { display: flex; align-items: center; gap: 4px; font-weight: 700; font-size: 22px; color: var(--ink) }
+.clock-seg {
+  padding: 5px 10px;
+  border-radius: 10px;
+  font-size: 22px;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
+  background: #f0f6ff;
+  color: var(--muted);
   border: 1px solid transparent;
-  background: transparent;
   box-shadow: none;
-  color: var(--ink);
 }
-.time-opt.is-sel {
-  background: linear-gradient(165deg, #306ff9, #1e50de);
-  color: white;
+.clock-seg.is-act { background: var(--pale); color: var(--blue); border-color: #aac5fa }
+.clock-ap { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; background: #eff4fc; border-radius: 10px }
+.clock-ap button {
+  padding: 5px 9px;
+  font-size: 12px;
   font-weight: 650;
-  box-shadow: 0 4px 10px -3px #164ecc66;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  box-shadow: none;
 }
-@media (hover:hover) {
-  .time-opt:not(.is-sel):hover { background: var(--pale); color: var(--blue); border-color: transparent }
+.clock-ap button.is-act { background: var(--blue); color: white }
+.clock-dial {
+  position: relative;
+  width: 216px;
+  height: 216px;
+  margin: 0 auto 4px;
+  border-radius: 50%;
+  background: #f2f7ff;
+  border: 1px solid #e1ebf9;
+  user-select: none;
+  touch-action: none;
+  cursor: pointer;
 }
+.clock-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--blue);
+  transform: translate(-50%, -50%);
+  z-index: 2;
+}
+.clock-hand {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  width: 2px;
+  height: 84px;
+  background: var(--blue);
+  transform-origin: bottom center;
+  margin-left: -1px;
+  pointer-events: none;
+  z-index: 1;
+}
+.clock-hand::after {
+  content: "";
+  position: absolute;
+  top: -16px;
+  left: 50%;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(165deg, #306ff9, #1e50de);
+  transform: translateX(-50%);
+  box-shadow: 0 4px 12px -2px #164ecc66;
+}
+.clock-num {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 2;
+}
+.clock-num.is-sel { color: white; font-weight: 700 }
 
 @media (max-width: 1150px) {
   #app { --gutter: 4vw }
