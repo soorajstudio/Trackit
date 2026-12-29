@@ -1063,7 +1063,7 @@ function renderScenarioFields(x, catId) {
         </div>
       </div>
       ${dateTimeFields(x.date, 'Ending date', 'Ending time', true)}
-      <div class="two-col">
+      <div class="two-col repeat-priority">
         <label>Repeat
           <select name="repeat">${opts(['Once', 'Daily', 'Weekly', 'Monthly'].map(s => [s, s]), x.repeat)}</select>
         </label>
