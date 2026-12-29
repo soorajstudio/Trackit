@@ -1,127 +1,127 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Remember.</title>
-<style>
-:root{color-scheme:dark}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-body{margin:0;background:#101018;color:#eee;font:15px system-ui}
-::-webkit-scrollbar{width:8px;height:8px}
-::-webkit-scrollbar-track{background:#161520}
-::-webkit-scrollbar-thumb{background:#343143;border-radius:8px}
-::-webkit-scrollbar-thumb:hover{background:#4a4660}
-header,main{max-width:1100px;margin:auto;padding:24px}
-header{display:flex;justify-content:space-between;align-items:center}
-h1{margin:0;color:#b4a2ff}
-small{color:#aaa}
-button,input,select,textarea{font:inherit;border:1px solid #393747;border-radius:10px;padding:9px 12px;background:#22212e;color:inherit;transition:border-color .15s,box-shadow .15s,background .15s}
-input:focus,select:focus,textarea:focus{outline:none;border-color:#a78bfa;box-shadow:0 0 0 3px rgba(167,139,250,.18)}
-button{cursor:pointer}
-button:hover{border-color:#a78bfa}
-.primary{background:#7656e8;color:white;border:0;font-weight:500}
-.primary:hover{background:#8568ee}
-nav,.tools,.filters{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
-.tile,dialog{background:#1b1a25;border:1px solid #343143;border-radius:16px;padding:20px;color:inherit}
-.clock{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:18px 0}
-.clock div{background:#282538;border-radius:9px;text-align:center;padding:10px 2px}
-.clock b{display:block;font-size:24px;color:#b4a2ff}
-.clock small{font-size:11px}
-.clock-none{background:#282538;border-radius:9px;text-align:center;padding:12px;margin:18px 0;color:#aaa;font-size:13px}
-.tile h2{font-size:20px;margin:12px 0 6px}
-.tag{color:#b4a2ff;font-size:12px}
-.meta-badge{display:inline-block;background:#282538;color:#d6ccff;font-size:12px;padding:3px 8px;border-radius:6px;margin:4px 4px 4px 0}
-.stats{display:flex;gap:12px;flex-wrap:wrap}
-.stats .tile{flex:1;min-width:100px}
-.stats b{display:block;font-size:28px}
-dialog{width:min(520px,94vw);max-height:92vh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.6)}
-dialog::backdrop{background:rgba(6,6,12,.72);backdrop-filter:blur(4px)}
-form{display:grid;gap:12px}
-label{display:grid;gap:6px;font-size:13px;color:#ccc}
-textarea{min-height:56px;resize:vertical}
-.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
-.modal-head h2{margin:0;font-size:20px}
-.icon-close{padding:4px 10px;border-radius:8px;background:transparent;border-color:transparent;color:#aaa;font-size:18px;line-height:1}
-.icon-close:hover{background:#282538;color:#fff;border-color:transparent}
-.seg-pills{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.seg-pills button{padding:8px;font-size:13px;text-align:center}
-.seg-pills button.active{background:#7656e8;color:white;border-color:#7656e8}
-.modal-foot{display:flex;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid #2c293a}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.muted{color:#aaa}
-.active{border-color:#b4a2ff;color:#b4a2ff}
-.danger{color:#ff9b9b}
-.cat-pills{display:flex;gap:6px;flex-wrap:wrap}
-.cat-pills button{padding:6px 12px;font-size:13px;border-radius:20px}
-.cat-pills button.active{background:#7656e8;color:white;border-color:#7656e8}
-.sub-list{display:grid;gap:8px;margin-top:12px;border-top:1px solid #2c293a;padding-top:12px}
-.sub-item{background:#22212e;border:1px solid #343143;border-radius:10px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer}
-.sub-item:hover{border-color:#a78bfa}
-.sub-item-info{min-width:0}
-.sub-item-info b{display:block;font-size:14px}
-.sub-timer{background:#282538;color:#b4a2ff;font-size:12px;font-weight:600;padding:6px 10px;border-radius:8px;white-space:nowrap;flex-shrink:0;font-variant-numeric:tabular-nums}
-.login-wrap{min-height:100vh;display:grid;place-items:center;padding:24px}
-.login-card{width:min(380px,100%);background:#1b1a25;border:1px solid #343143;border-radius:16px;padding:28px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
-.login-card h1{margin:0 0 4px}
-.login-card p{margin:0 0 20px;color:#aaa;font-size:14px}
-.login-error{color:#ff9b9b;font-size:13px;min-height:18px}
-@media print{
-  body{background:white;color:black}
-  header,nav,.tools,.filters,button,dialog,.stats,.login-wrap{display:none!important}
-  .tile{background:white;color:black;break-inside:avoid}
-  .clock div,.clock-none{background:#eee}
-  .clock b,.tag{color:black}
-  main{max-width:none}
-  .grid{display:block}
-  .tile{margin-bottom:12px}
-}
-@media(max-width:600px){
-  header,main{padding:15px}
-  header{align-items:flex-start}
-  .filters>*{max-width:100%}
-  .two-col{grid-template-columns:1fr}
-}
-</style>
+<meta name="theme-color" content="#e7f3ff">
+<link rel="icon" href="assets/bell.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="symbols" aria-hidden="true">
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 6.5 0 0 1 15 0"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11.5" rx="3"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 15v2"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="m3 3 18 18M9 5.5C17 3 22 12 22 12s-1.1 2-3 3.8M6 7C3.5 9 2 12 2 12s5 9 14 6M10 10a3 3 0 0 0 4 4"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6.5-6.5L20 12l-6.5 6.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l4 2.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5m0-9h11m-4-4 4 4-4 4"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.8"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M2 7a2.5 2.5 0 0 1 2.5-2.5H9l3 3h7.5A2.5 2.5 0 0 1 22 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 17.5ZM2 11h20"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8.5 6V4.5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2V6M5 6l1 13a2.5 2.5 0 0 0 2.5 2.5h7a2.5 2.5 0 0 0 2.5-2.5l1-13m-9 4v7m4-7v7"/></symbol>
+  <symbol id="i-backup" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8.5" ry="3.5"/><path d="M3.5 6v12a8.5 3.5 0 0 0 17 0V6m-17 6a8.5 3.5 0 0 0 17 0"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M5 10a7 7 0 1 1 14 0q0 4 2 6a1.1 1.1 0 0 1-.8 1.8H3.8A1.1 1.1 0 0 1 3 16q2-2 2-6ZM10 21q2 2 4 0"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M3.5 11V9a4 4 0 0 1 4-4H20l-3-3m0 6 3-3M20.5 13v2a4 4 0 0 1-4 4H4l3 3m0-6-3 3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m8 12 3 3 5.5-6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="m15 5 4 4M3 21l5-1L21 7a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L4 16z"/></symbol>
+  <symbol id="i-restore" viewBox="0 0 24 24"><path d="M3 4v6h6m-6 0A9 9 0 1 1 5 18"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12l-5-5m5 5 5-5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3l-5 5m5-5 5 5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm8 0v6h6M8 13h8m-8 4h5"/></symbol>
+</svg>
 <section id="login-screen" class="login-wrap" hidden>
-  <form id="login-form" class="login-card">
-    <h1>Remember.</h1>
-    <p>Sign in to access your reminders.</p>
-    <label>Username
-      <input id="login-user" name="username" autocomplete="username" required placeholder="Enter username">
-    </label>
-    <label>Password
-      <input id="login-pass" name="password" type="password" autocomplete="current-password" required placeholder="Enter password">
-    </label>
-    <div id="login-error" class="login-error" role="alert"></div>
-    <button type="submit" class="primary">Sign in</button>
-  </form>
+  <img class="landscape" src="assets/alpine-lake.webp" alt="" fetchpriority="high" width="1586" height="992">
+  <div class="login-bar">
+    <h1 class="brand"><img src="assets/bell.svg" alt="" width="40" height="40"><span>Remember<span>.</span></span></h1>
+    <div class="local-time">
+      <svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>
+      <time id="local-clock"></time><time id="local-date"></time>
+    </div>
+  </div>
+  <div class="login-layout">
+    <div class="intro">
+      <p>Make time for<br><em>what matters.</em></p>
+      <svg class="flock" viewBox="0 0 150 100" fill="currentColor" aria-hidden="true">
+        <path d="M55 35q10 0 16 5 5-9 19-12-13 6-17 16l-3 .6Q65 38 55 35"/>
+        <path d="M9 51q7-1 13 4 4-6 14-7-8 3-12 10l-2 .4Q18 54 9 51"/>
+        <path d="M100 58q7-3 13 .5 2-6 11-10-6 5-9 12l-1.8 1q-5-4-13.2-3.5"/>
+        <path d="M57 80q6 0 9 3 3-4 9-5-6 3-8 7h-1.5Q62 82 57 80"/>
+        <path d="M118 9q6-1 11 2 4-6 10-7-6 3-9 9l-1.5 .4Q125 10 118 9"/>
+      </svg>
+    </div>
+    <form id="login-form" class="login-card">
+      <div class="login-heading">
+        <h2>Welcome back</h2>
+        <p>Sign in to access your reminders.</p>
+      </div>
+      <label for="login-user">Username
+        <span class="field">
+          <svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>
+          <input id="login-user" name="username" autocomplete="username" required placeholder="Enter username">
+        </span>
+      </label>
+      <div class="password">
+        <label for="login-pass">Password</label>
+        <div class="field">
+          <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+          <input id="login-pass" name="password" type="password" autocomplete="current-password" required placeholder="Enter password">
+          <button id="reveal-password" type="button" aria-label="Show password">
+            <svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="login-error" class="login-error" role="alert"></div>
+      <button type="submit" class="primary">Sign in <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+    </form>
+  </div>
 </section>
 <div id="app" hidden>
 <header>
-  <div>
-    <h1>Remember.</h1>
-    <small>Make time for what matters.</small>
-  </div>
-  <div class="row">
-    <button class="primary" onclick="edit()">＋ Reminder</button>
-    <button type="button" onclick="logout()">Logout</button>
+  <div class="app-bar">
+    <h1 class="brand"><img src="assets/bell.svg" alt="" width="40" height="40"><span>Remember<span>.</span></span></h1>
+    <nav id="nav" aria-label="Main"></nav>
+    <button class="logout" type="button" onclick="logout()"><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg>Logout</button>
   </div>
 </header>
 <main>
-  <nav id="nav"></nav>
+  <div class="page-head">
+    <div>
+      <h2 id="page-title"></h2>
+      <p>Make time for <em>what matters.</em></p>
+    </div>
+    <div class="row">
+      <button id="new-category" onclick="category()" hidden><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Category</button>
+      <button class="primary" onclick="edit()"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Reminder</button>
+    </div>
+  </div>
   <div id="content"></div>
 </main>
 </div>
-<dialog id="modal"></dialog>
+<dialog id="modal" aria-labelledby="modal-title"></dialog>
 <input type="file" id="upload" accept=".json" hidden>
 <script>
 const $ = id => document.getElementById(id);
+const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+
+function updateLocalTime() {
+  const now = new Date();
+  $('local-clock').textContent = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  $('local-date').textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  setTimeout(updateLocalTime, 60000 - now.getTime() % 60000);
+}
+updateLocalTime();
+
+function revealPassword(visible) {
+  $('login-pass').type = visible ? 'text' : 'password';
+  $('reveal-password').setAttribute('aria-label', visible ? 'Hide password' : 'Show password');
+  $('reveal-password').innerHTML = icon(visible ? 'eye-off' : 'eye');
+}
+$('reveal-password').addEventListener('click', () => revealPassword($('login-pass').type === 'password'));
+$('login-form').addEventListener('reset', () => revealPassword(false));
+
 const AUTH_KEY = 'remember.auth';
 const DEFAULT_USER = 'sooraj';
 const DEFAULT_PASS = '122333';
@@ -281,36 +281,91 @@ function go(p) {
   render();
 }
 
-function render() {
-  $('nav').innerHTML = ['Dashboard', 'Categories', 'Recycle bin', 'Backup & Restore']
-    .map(p => `<button class="${page === p ? 'active' : ''}" onclick="go('${p}')">${p}</button>`).join('');
+// Read positions before a redraw so surviving reminders can move into place.
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+function cardPositions() {
+  const positions = new Map();
+  if (!reduceMotion.matches) {
+    document.querySelectorAll('#cards > .tile').forEach(card => {
+      positions.set(card.dataset.group, { rect: card.getBoundingClientRect(), status: card.dataset.status });
+    });
+  }
+  return positions;
+}
 
+function moveIntoPlace(element, oldRect, delay = 0) {
+  if (reduceMotion.matches || !element.animate) return;
+  const rect = element.getBoundingClientRect();
+  if (rect.bottom < 0 || rect.top > innerHeight) return;
+  const slide = oldRect && oldRect.top < innerHeight && oldRect.bottom > 0;
+  const scale = slide && element.classList.contains('tab-line') ? oldRect.width / rect.width : 1;
+  const x = slide ? oldRect.left - rect.left : 0;
+  const y = slide ? oldRect.top - rect.top : 12;
+  if (!x && !y && scale === 1) return;
+  element.animate([
+    { transform: `translate(${x}px, ${y}px) scaleX(${scale})`, opacity: slide ? 1 : 0.25 },
+    { transform: 'translate(0, 0) scaleX(1)', opacity: 1 }
+  ], { duration: 380, easing: 'cubic-bezier(.22, 1, .36, 1)', delay: slide ? 0 : delay, fill: 'backwards' });
+}
+
+function emptyView(symbol, title, description = '') {
+  return `<div class="tile empty">
+    <span class="empty-art">${icon(symbol)}</span>
+    <h3>${title}</h3>${description && `<p>${description}</p>`}
+  </div>`;
+}
+
+function render() {
+  const activeTab = $('nav').querySelector('.active');
+  const pageChanged = !activeTab || activeTab.textContent !== page;
+  const animateTab = pageChanged && activeTab && !reduceMotion.matches;
+  const tabRect = animateTab && activeTab.querySelector('.tab-line').getBoundingClientRect();
+  const previous = page === 'Dashboard' && !pageChanged ? cardPositions() : new Map();
+
+  $('nav').innerHTML = ['Dashboard', 'Categories', 'Recycle bin', 'Backup & Restore']
+    .map((p, i) => `<button class="${page === p ? 'active' : ''}" ${page === p ? 'aria-current="page"' : ''} onclick="go('${p}')">${icon(['grid','folder','trash','backup'][i])}${p}<span class="tab-line"></span></button>`).join('');
+  $('page-title').textContent = page === 'Backup & Restore' ? 'Keep your data safe' : page;
+  $('new-category').hidden = page !== 'Categories';
+  $('content').classList.toggle('enter', pageChanged);
+  renderContent(previous);
+
+  // Measure the new layout only after all page content has been written.
+  if (tabRect) {
+    moveIntoPlace($('nav').querySelector('.active .tab-line'), tabRect);
+    moveIntoPlace($('page-title'));
+  }
+}
+
+function renderContent(previous) {
   if (page === 'Categories') {
-    $('content').innerHTML = `<h2>Categories</h2>
-      <button class="primary" onclick="category()">＋ Category</button>
-      <div class="grid" style="margin-top:16px">
-        ${data.categories.map(c => `<section class="tile">
-          <h2>${esc(c.name)}</h2>
-          <div class="row" style="margin:10px 0">
+    $('content').innerHTML = `<div class="grid category-grid">
+        ${data.categories.map((c, i) => `<section class="tile category" style="--order:${Math.min(i, 5)}">
+          <h3><span class="badge-icon">${icon('folder')}</span>${esc(c.name)}</h3>
+          <div class="row">
             ${c.subs.map(s => `<button onclick="editPreset('${c.id}','${s.id}')">${esc(s.name)}</button>`).join('')}
-            <button onclick="addPreset('${c.id}')" title="Add new">＋</button>
+            <button class="add-option" onclick="addPreset('${c.id}')" title="Add new" aria-label="Add new to ${esc(c.name)}">${icon('plus')}</button>
           </div>
-        </section>`).join('')}
+        </section>`).join('') || emptyView('folder', 'No categories yet.')}
       </div>`;
     return;
   }
 
   if (page === 'Recycle bin') {
-    $('content').innerHTML = '<h2>Recycle bin</h2>' + (data.trash.map(x => `<div class="tile" style="margin-bottom:10px">${esc(x.name)} <button onclick="restore('${x.id}')">Restore</button> <button class="danger" onclick="purge('${x.id}')">Delete forever</button></div>`).join('') || '<p class="muted">Recycle bin is empty.</p>');
+    $('content').innerHTML = data.trash.map((x, i) => `<div class="tile deleted" style="--order:${Math.min(i, 5)}">
+      <h3>${esc(x.name)}</h3>
+      <div class="row">
+        <button onclick="restore('${x.id}')">${icon('restore')}Restore</button>
+        <button class="danger" onclick="purge('${x.id}')">${icon('trash')}Delete forever</button>
+      </div>
+    </div>`).join('') || emptyView('trash', 'Recycle bin is empty.');
     return;
   }
 
   if (page === 'Backup & Restore') {
-    $('content').innerHTML = `<h2>Keep your data safe</h2>
-      <div class="grid">
-        <div class="tile"><h2>JSON backup</h2><p>Download all reminders, categories and deleted reminders.</p><button onclick="backup()">Download backup</button></div>
-        <div class="tile"><h2>Restore backup</h2><p>Merge or replace your local data.</p><button onclick="$('upload').click()">Import JSON</button></div>
-        <div class="tile"><h2>PDF report</h2><p>Print all active reminders and categories to PDF.</p><button onclick="report()">Export PDF</button></div>
+    $('content').innerHTML = `<div class="grid backups">
+        <div class="tile"><span class="badge-icon">${icon('download')}</span><h3>JSON backup</h3><p>Download all reminders, categories and deleted reminders.</p><button onclick="backup()">Download backup</button></div>
+        <div class="tile"><span class="badge-icon">${icon('upload')}</span><h3>Restore backup</h3><p>Merge or replace your local data.</p><button onclick="$('upload').click()">Import JSON</button></div>
+        <div class="tile"><span class="badge-icon">${icon('file')}</span><h3>PDF report</h3><p>Print all active reminders and categories to PDF.</p><button onclick="report()">Export PDF</button></div>
       </div>`;
     return;
   }
@@ -318,20 +373,21 @@ function render() {
   $('content').innerHTML = `
     <div class="stats">
       ${[['Total', data.items.length], ['Recurring', data.items.filter(x => x.repeat !== 'Once').length], ['Completed', data.items.filter(x => x.done).length]]
-        .map(([n, v]) => `<div class="tile"><small>${n}</small><b>${v}</b></div>`).join('')}
+        .map(([n, v], i) => `<div class="tile"><span class="badge-icon">${icon(['bell','repeat','check'][i])}</span><div><small>${n}</small><b>${v}</b></div></div>`).join('')}
     </div>
+    <h2 class="list-title">My reminders</h2>
     <div class="filters">
-      <input placeholder="Search reminders" value="${esc(query)}" oninput="query=this.value;cards()">
-      <select onchange="filter=this.value;sub='';render()">${opts([['', 'All categories'], ...data.categories.map(c => [c.id, c.name])], filter)}</select>
-      <select onchange="sub=this.value;cards()">${opts([['', 'All subcategories'], ...(data.categories.find(c => c.id === filter)?.subs || []).map(s => [s.id, s.name])], sub)}</select>
-      <select onchange="status=this.value;cards()">${opts([['', 'All statuses'], ...['Upcoming', 'Pending', 'Overdue', 'Completed'].map(s => [s, s])], status)}</select>
-      <select onchange="sort=this.value;cards()">${opts([['date', 'Nearest countdown'], ['name', 'Name'], ['priority', 'Priority']], sort)}</select>
+      <div class="field">${icon('search')}<input aria-label="Search reminders" placeholder="Search reminders" value="${esc(query)}" oninput="query=this.value;cards()"></div>
+      <select aria-label="Category" onchange="filter=this.value;sub='';render()">${opts([['', 'All categories'], ...data.categories.map(c => [c.id, c.name])], filter)}</select>
+      <select aria-label="Subcategory" onchange="sub=this.value;cards()">${opts([['', 'All subcategories'], ...(data.categories.find(c => c.id === filter)?.subs || []).map(s => [s.id, s.name])], sub)}</select>
+      <select aria-label="Status" onchange="status=this.value;cards()">${opts([['', 'All statuses'], ...['Upcoming', 'Pending', 'Overdue', 'Completed'].map(s => [s, s])], status)}</select>
+      <select aria-label="Sort reminders" onchange="sort=this.value;cards()">${opts([['date', 'Nearest countdown'], ['name', 'Name'], ['priority', 'Priority']], sort)}</select>
     </div>
     <div id="cards" class="grid"></div>`;
-  cards();
+  cards(previous);
 }
 
-function cards() {
+function cards(previous = cardPositions()) {
   if (!$('cards')) return;
   const q = query.toLowerCase();
   let a = data.items.filter(x =>
@@ -375,17 +431,21 @@ function cards() {
         ? `<div class="clock" data-id="${x.id}"></div><small>${new Date(next(x)).toLocaleString()}</small>`
         : `<div class="clock-none">${x.done ? 'Completed' : 'No due date (anytime)'}</div>`;
 
-      return `<article class="tile">
-        <span class="tag">${esc(tagText)}</span>
-        <h2>${esc(x.name)}</h2>
+      const progress = state(x);
+      return `<article class="tile reminder" data-group="${esc(g.key)}" data-status="${progress}">
+        <div class="card-head">
+          <span class="tag">${esc(tagText)}</span>
+          <span class="status ${progress}">${progress}</span>
+        </div>
+        <h3>${esc(x.name)}</h3>
         ${badges ? `<div>${badges}</div>` : ''}
-        <small>${esc(scheduleLabel)} · ${esc(x.priority)} · ${state(x)}</small>
+        <small>${esc(scheduleLabel)} · ${esc(x.priority)} priority</small>
         ${clockHtml}
         ${x.notes ? `<p>${esc(x.notes)}</p>` : ''}
-        <div class="row" style="margin-top:12px">
-          <button onclick="edit('${x.id}')">Edit</button>
-          <button onclick="complete('${x.id}')">${x.done ? 'Reopen' : 'Complete'}</button>
-          <button class="danger" onclick="remove('${x.id}')">Delete</button>
+        <div class="row actions">
+          <button onclick="edit('${x.id}')">${icon('edit')}Edit</button>
+          <button onclick="complete('${x.id}')">${icon(x.done ? 'restore' : 'check')}${x.done ? 'Reopen' : 'Complete'}</button>
+          <button class="danger" onclick="remove('${x.id}')">${icon('trash')}Delete</button>
         </div>
       </article>`;
     }
@@ -400,27 +460,35 @@ function cards() {
       ? `<div class="clock" data-id="${nearest.id}"></div><small>Next: ${esc(nearest.meta?.detail || nearest.meta?.chapter || nearest.name)} · ${new Date(next(nearest)).toLocaleString()}</small>`
       : `<div class="clock-none">No due dates</div>`;
 
-    return `<article class="tile">
+    return `<article class="tile reminder" data-group="${esc(g.key)}">
       <span class="tag">${esc(tagText)}</span>
-      <h2>${esc(title)}</h2>
+      <h3>${esc(title)}</h3>
       ${clockHtml}
       <div class="sub-list">
         ${g.items.map(x => {
           const label = x.meta?.detail || x.meta?.chapter || x.name;
           const scheduleLabel = x.repeat === 'Once' ? 'Once' : (x.interval > 1 ? `Every ${x.interval} ${x.repeat === 'Weekly' ? 'weeks' : x.repeat === 'Daily' ? 'days' : x.repeat === 'Monthly' ? 'months' : 'years'}` : x.repeat);
           const dateStr = x.date ? new Date(next(x)).toLocaleString() : 'Anytime';
-          return `<div class="sub-item" onclick="edit('${x.id}')" title="Click to edit, complete, or delete">
-            <div class="sub-item-info">
+          return `<button type="button" class="sub-item" onclick="edit('${x.id}')" title="Click to edit, complete, or delete">
+            <span class="sub-item-info">
               <b>${esc(label)}</b>
               <small>${esc(dateStr)} · ${esc(scheduleLabel)} · ${state(x)}</small>
-            </div>
+            </span>
             <span class="sub-timer" data-id="${x.id}"></span>
-          </div>`;
+          </button>`;
         }).join('')}
       </div>
     </article>`;
-  }).join('') || '<p class="muted">No reminders here. Create one to get started.</p>';
+  }).join('') || (data.items.length
+    ? emptyView('search', 'No matching reminders.', 'Try another search or adjust your filters.')
+    : emptyView('bell', 'No reminders here.', 'Create one to get started.'));
   tick();
+  if (reduceMotion.matches) return;
+  Array.from($('cards').children).forEach((card, i) => {
+    const before = previous.get(card.dataset.group);
+    moveIntoPlace(card, before?.rect, Math.min(i, 5) * 42);
+    if (before && before.status !== card.dataset.status) card.classList.add('status-changed');
+  });
 }
 
 function tick() {
@@ -695,10 +763,10 @@ function edit(id, defaultCat) {
     const sc = detectScenario(selectedCat);
     $('modal').innerHTML = `<form id="f">
       <div class="modal-head">
-        <h2>${id ? 'Edit' : 'New'} reminder</h2>
-        <button type="button" class="icon-close" onclick="$('modal').close()" title="Close">×</button>
+        <h2 id="modal-title">${id ? 'Edit' : 'New'} reminder</h2>
+        <button type="button" class="icon-close" onclick="$('modal').close()" title="Close" aria-label="Close">×</button>
       </div>
-      <div id="scenario-fields" style="display:grid;gap:12px">${renderScenarioFields(x, selectedCat)}</div>
+      <div id="scenario-fields" class="fields">${renderScenarioFields(x, selectedCat)}</div>
       <div>
         <small class="muted">Priority</small>
         <input type="hidden" name="priority" value="${esc(x.priority)}">
@@ -876,7 +944,7 @@ function editPreset(catId, subId) {
     }
     const draw = () => {
       $('modal').innerHTML = `<form id="pf">
-        <h2>${esc(c.name)} — ${esc(s.name)}</h2>
+        <h2 id="modal-title">${esc(c.name)} — ${esc(s.name)}</h2>
         <label>Game name<input name="name" required value="${esc(s.name)}"></label>
         <div>
           <small class="muted">Reward / Event options (shown when adding a reminder)</small>
@@ -918,7 +986,7 @@ function editPreset(catId, subId) {
     }
     const draw = () => {
       $('modal').innerHTML = `<form id="pf">
-        <h2>${esc(c.name)} — ${esc(s.name)}</h2>
+        <h2 id="modal-title">${esc(c.name)} — ${esc(s.name)}</h2>
         <label>${sc === 'manga' ? 'Manga' : 'Anime'} name<input name="name" required value="${esc(s.name)}"></label>
         <label>Default issue time period
           <select name="period">
@@ -1024,7 +1092,19 @@ $('upload').onchange = async e => {
 function report() {
   let w = window.open('', '_blank');
   if (!w) { alert('Allow popups to export'); return; }
-  w.document.write('<title>Remember report</title><h1>Remember — Full report</h1><p>' + new Date().toLocaleString() + '</p><h2>Categories</h2>' +
+  w.document.write(`<title>Remember report</title>
+    <style>
+      @page { margin: 18mm }
+      body { margin: 0 auto; max-width: 800px; font: 11pt/1.5 system-ui, sans-serif; color: #102447; overflow-wrap: anywhere }
+      h1,h2,h3 { letter-spacing: -.03em; line-height: 1.2; margin: 0; break-after: avoid }
+      h1 { font-size: 24pt }
+      h2 { font-size: 15pt; color: #2355da; margin: 24pt 0 10pt; border-bottom: 1pt solid; padding-bottom: 6pt }
+      h3 { font-size: 13pt }
+      section { padding: 10pt 0 }
+      p { color: #394e70; margin: 4pt 0; break-inside: avoid }
+      b { color: #102447 }
+    </style>
+    <h1>Remember — Full report</h1><p>` + new Date().toLocaleString() + '</p><h2>Categories</h2>' +
     data.categories.map(c => '<p><b>' + esc(c.name) + '</b>: ' + c.subs.map(s => esc(s.name)).join(', ') + '</p>').join('') +
     '<h2>Reminders</h2>' + [...data.items, ...data.trash].map(x => '<section style="break-inside:avoid;border-bottom:1px solid #ccc"><h3>' + esc(x.name) + '</h3><p>' +
       esc(cat(x)?.name || 'General') + ' | ' + esc(x.repeat) + ' | ' + esc(x.priority) + ' | ' + (data.trash.includes(x) ? 'Deleted' : state(x)) + ' | ' + (x.date ? new Date(next(x)).toLocaleString() : 'No due date') + '</p><p>' + esc(x.notes) + '</p></section>').join(''));
