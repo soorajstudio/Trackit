@@ -103,6 +103,7 @@
 </div>
 <dialog id="modal" aria-labelledby="modal-title"></dialog>
 <div id="cal-popover" class="cal-popover" popover="auto"></div>
+<div id="time-popover" class="time-popover" popover="auto"></div>
 <input type="file" id="upload" accept=".json" hidden>
 <script>
 const $ = id => document.getElementById(id);
@@ -613,9 +614,18 @@ function formatCalDate(iso) {
   return new Date(y, m - 1, d).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
+function formatTimeDisplay(hhmm) {
+  if (!hhmm || !hhmm.includes(':')) return 'Select time';
+  let [h, m] = hhmm.split(':').map(Number);
+  if (isNaN(h) || isNaN(m)) return hhmm;
+  const ap = h >= 12 ? 'PM' : 'AM';
+  const h12 = h % 12 || 12;
+  return `${String(h12).padStart(2, '0')}:${String(m).padStart(2, '0')} ${ap}`;
+}
+
 function dateTimeFields(val, dateLabel, timeLabel, required) {
   const [datePart, timePart] = (val || '').split('T');
-  const req = required ? 'required' : '';
+  const tVal = (timePart || '').slice(0, 5);
   return `<div class="two-col">
     <label>${dateLabel}
       <input name="datePart" type="hidden" value="${esc(datePart || '')}" data-req="${required ? '1' : ''}">
@@ -624,7 +634,13 @@ function dateTimeFields(val, dateLabel, timeLabel, required) {
         ${icon('calendar')}
       </button>
     </label>
-    <label>${timeLabel}<input name="timePart" type="time" ${req} value="${esc((timePart || '').slice(0, 5))}"></label>
+    <label>${timeLabel}
+      <input name="timePart" type="hidden" value="${esc(tVal)}" data-req="${required ? '1' : ''}">
+      <button type="button" class="cal-trigger ${tVal ? '' : 'is-empty'}" onclick="openTime(this)">
+        <span>${esc(formatTimeDisplay(tVal))}</span>
+        ${icon('clock')}
+      </button>
+    </label>
   </div>`;
 }
 
@@ -716,6 +732,106 @@ function drawCal() {
     <div class="cal-foot">
       <button type="button" onclick="pickCalDate('')">Clear</button>
       <button type="button" class="cal-today-btn" onclick="pickCalDate('${todayIso}')">Today</button>
+    </div>`;
+}
+
+let _timeTarget = null, _timeState = { h12: 9, min: 0, ap: 'AM' };
+
+function openTime(btn) {
+  _timeTarget = btn;
+  const inp = btn.parentElement.querySelector('input[name="timePart"]');
+  const val = inp?.value || '';
+  if (val && val.includes(':')) {
+    const [h, m] = val.split(':').map(Number);
+    _timeState = { h12: h % 12 || 12, min: m, ap: h >= 12 ? 'PM' : 'AM' };
+  } else {
+    const now = new Date();
+    const h = now.getHours();
+    _timeState = { h12: h % 12 || 12, min: now.getMinutes(), ap: h >= 12 ? 'PM' : 'AM' };
+  }
+  drawTime();
+  const pop = $('time-popover');
+  if (pop.showPopover) pop.showPopover();
+  else pop.hidden = false;
+  const r = btn.getBoundingClientRect();
+  const pw = pop.offsetWidth || 256;
+  const ph = pop.offsetHeight || 296;
+  const left = Math.max(12, Math.min(r.left, innerWidth - pw - 12));
+  const top = r.bottom + 8 + ph > innerHeight - 12 ? Math.max(12, r.top - ph - 8) : r.bottom + 8;
+  pop.style.left = left + 'px';
+  pop.style.top = top + 'px';
+  pop.querySelectorAll('.time-col').forEach(col => {
+    const act = col.querySelector('.is-sel');
+    if (act) col.scrollTop = Math.max(0, act.offsetTop - col.clientHeight / 2 + act.clientHeight / 2);
+  });
+}
+
+function closeTime() {
+  const pop = $('time-popover');
+  if (pop.hidePopover) { try { pop.hidePopover(); } catch {} }
+  else pop.hidden = true;
+}
+
+function applyTimeState() {
+  if (!_timeTarget) return;
+  let h24 = _timeState.h12 % 12;
+  if (_timeState.ap === 'PM') h24 += 12;
+  const hhmm = `${String(h24).padStart(2, '0')}:${String(_timeState.min).padStart(2, '0')}`;
+  const inp = _timeTarget.parentElement.querySelector('input[name="timePart"]');
+  if (inp) inp.value = hhmm;
+  _timeTarget.querySelector('span').textContent = formatTimeDisplay(hhmm);
+  _timeTarget.classList.remove('is-empty');
+  const scrolls = [...$('time-popover').querySelectorAll('.time-col')].map(c => c.scrollTop);
+  drawTime();
+  $('time-popover').querySelectorAll('.time-col').forEach((c, i) => { c.scrollTop = scrolls[i] || 0; });
+}
+
+function setTimePart(key, val) {
+  _timeState[key] = val;
+  applyTimeState();
+}
+
+function setTimeNow() {
+  const now = new Date();
+  const h = now.getHours();
+  _timeState = { h12: h % 12 || 12, min: now.getMinutes(), ap: h >= 12 ? 'PM' : 'AM' };
+  applyTimeState();
+  closeTime();
+}
+
+function clearTime() {
+  if (_timeTarget) {
+    const inp = _timeTarget.parentElement.querySelector('input[name="timePart"]');
+    if (inp) inp.value = '';
+    _timeTarget.querySelector('span').textContent = 'Select time';
+    _timeTarget.classList.add('is-empty');
+  }
+  closeTime();
+}
+
+function drawTime() {
+  const pop = $('time-popover');
+  const hrs = Array.from({ length: 12 }, (_, i) => i + 1);
+  const mins = Array.from({ length: 60 }, (_, i) => i);
+  pop.innerHTML = `
+    <div class="time-heads"><span>Hr</span><span>Min</span><span>Period</span></div>
+    <div class="time-cols">
+      <div class="time-col">
+        ${hrs.map(h => `<button type="button" class="time-opt${_timeState.h12 === h ? ' is-sel' : ''}" onclick="setTimePart('h12',${h})">${String(h).padStart(2, '0')}</button>`).join('')}
+      </div>
+      <div class="time-col">
+        ${mins.map(m => `<button type="button" class="time-opt${_timeState.min === m ? ' is-sel' : ''}" onclick="setTimePart('min',${m})">${String(m).padStart(2, '0')}</button>`).join('')}
+      </div>
+      <div class="time-col time-ap">
+        ${['AM', 'PM'].map(ap => `<button type="button" class="time-opt${_timeState.ap === ap ? ' is-sel' : ''}" onclick="setTimePart('ap','${ap}')">${ap}</button>`).join('')}
+      </div>
+    </div>
+    <div class="cal-foot">
+      <button type="button" onclick="clearTime()">Clear</button>
+      <div class="row" style="gap:6px">
+        <button type="button" class="cal-today-btn" onclick="setTimeNow()">Now</button>
+        <button type="button" class="primary" style="padding:6px 12px;font-size:13px" onclick="closeTime()">Done</button>
+      </div>
     </div>`;
 }
 
@@ -901,6 +1017,12 @@ function edit(id, defaultCat) {
       if (dateInp?.dataset.req === '1' && !fd.datePart) {
         const trig = dateInp.parentElement.querySelector('.cal-trigger');
         if (trig) openCal(trig);
+        return;
+      }
+      const timeInp = e.target.elements.timePart;
+      if (timeInp?.dataset.req === '1' && !fd.timePart) {
+        const trig = timeInp.parentElement.querySelector('.cal-trigger');
+        if (trig) openTime(trig);
         return;
       }
       const scenario = detectScenario(fd.cat);
