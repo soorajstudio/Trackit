@@ -457,16 +457,17 @@ function detectScenario(catId) {
   return 'default';
 }
 
-function savedSuggestions(scenario, defaultsList) {
-  const set = new Set();
-  data.categories.forEach(c => {
-    if (detectScenario(c.id) === scenario) c.subs.forEach(s => set.add(s.name));
-  });
+function savedSuggestions(catId) {
+  const seen = new Map();
+  const add = v => {
+    const t = (v || '').trim();
+    if (t && !seen.has(t.toLowerCase())) seen.set(t.toLowerCase(), t);
+  };
+  (catById(catId)?.subs || []).forEach(s => add(s.name));
   data.items.forEach(x => {
-    if (detectScenario(x.cat) === scenario && x.meta?.entity) set.add(x.meta.entity);
+    if (x.cat === catId && x.meta?.entity) add(x.meta.entity);
   });
-  defaultsList.forEach(d => set.add(d));
-  return [...set];
+  return [...seen.values()];
 }
 
 function gameEventTags(catId, gameName) {
@@ -548,9 +549,9 @@ function renderScenarioFields(x, catId) {
 
   if (sc === 'manga' || sc === 'anime') {
     const isManga = sc === 'manga';
-    const suggestions = savedSuggestions(sc, isManga ? ['One Piece', 'Blue Lock'] : ['Solo Leveling']);
+    const suggestions = savedSuggestions(catId);
     const curEntity = m.entity || x.name || suggestions[0] || '';
-    const isCustom = curEntity && !suggestions.some(s => s.toLowerCase() === curEntity.toLowerCase());
+    const isCustom = !suggestions.length || (curEntity && !suggestions.some(s => s.toLowerCase() === curEntity.toLowerCase()));
     return `
       <div class="two-col">
         ${catField}
@@ -590,9 +591,9 @@ function renderScenarioFields(x, catId) {
   }
 
   if (sc === 'games') {
-    const suggestions = savedSuggestions('games', ['eFootball', 'UNO']);
+    const suggestions = savedSuggestions(catId);
     const curGame = m.entity || suggestions[0] || '';
-    const isCustom = curGame && !suggestions.some(s => s.toLowerCase() === curGame.toLowerCase());
+    const isCustom = !suggestions.length || (curGame && !suggestions.some(s => s.toLowerCase() === curGame.toLowerCase()));
     const initialTags = gameEventTags(catId, curGame);
     const currentDetail = m.detail || (!m.entity ? x.name : '') || initialTags[0] || '';
     return `
