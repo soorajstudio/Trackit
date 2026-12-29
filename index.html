@@ -607,15 +607,29 @@ function schedulePresetValue(repeat, interval) {
   return 'custom';
 }
 
-function formatCalDate(iso) {
-  if (!iso) return 'Select date';
-  const [y, m, d] = iso.split('-').map(Number);
-  if (!y || !m || !d) return iso;
-  return new Date(y, m - 1, d).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
+function formatDateInput(iso) {
+  if (!iso) return '';
+  const [y, m, d] = iso.split('-');
+  return (y && m && d) ? `${d}/${m}/${y}` : iso;
+}
+
+function parseDateText(str) {
+  const s = (str || '').trim();
+  if (!s) return '';
+  let y, m, d;
+  let match = s.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})$/);
+  if (match) {
+    d = +match[1]; m = +match[2]; y = +match[3];
+  } else if ((match = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/))) {
+    y = +match[1]; m = +match[2]; d = +match[3];
+  } else return null;
+  const dt = new Date(y, m - 1, d);
+  if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+  return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 }
 
 function formatTimeDisplay(hhmm) {
-  if (!hhmm || !hhmm.includes(':')) return 'Select time';
+  if (!hhmm || !hhmm.includes(':')) return '';
   let [h, m] = hhmm.split(':').map(Number);
   if (isNaN(h) || isNaN(m)) return hhmm;
   const ap = h >= 12 ? 'PM' : 'AM';
@@ -623,23 +637,55 @@ function formatTimeDisplay(hhmm) {
   return `${String(h12).padStart(2, '0')}:${String(m).padStart(2, '0')} ${ap}`;
 }
 
+function parseTimeText(str) {
+  const s = (str || '').trim();
+  if (!s) return '';
+  const m = s.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/i);
+  if (!m) return null;
+  let h = +m[1], min = +(m[2] ?? 0), ap = (m[3] || '').toLowerCase();
+  if (min < 0 || min > 59) return null;
+  if (ap) {
+    if (h < 1 || h > 12) return null;
+    if (ap === 'pm' && h !== 12) h += 12;
+    if (ap === 'am' && h === 12) h = 0;
+  } else if (h < 0 || h > 23) return null;
+  return `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
+}
+
+function syncDateFromText(inp) {
+  inp.setCustomValidity('');
+  const box = inp.closest('.dt-field');
+  const hidden = box?.querySelector('input[name="datePart"]');
+  const parsed = parseDateText(inp.value);
+  if (hidden) hidden.value = parsed || '';
+}
+
+function syncTimeFromText(inp) {
+  inp.setCustomValidity('');
+  const box = inp.closest('.dt-field');
+  const hidden = box?.querySelector('input[name="timePart"]');
+  const parsed = parseTimeText(inp.value);
+  if (hidden) hidden.value = parsed || '';
+}
+
 function dateTimeFields(val, dateLabel, timeLabel, required) {
   const [datePart, timePart] = (val || '').split('T');
   const tVal = (timePart || '').slice(0, 5);
+  const req = required ? 'required' : '';
   return `<div class="two-col">
     <label>${dateLabel}
-      <input name="datePart" type="hidden" value="${esc(datePart || '')}" data-req="${required ? '1' : ''}">
-      <button type="button" class="cal-trigger ${datePart ? '' : 'is-empty'}" onclick="openCal(this)">
-        <span>${esc(formatCalDate(datePart))}</span>
-        ${icon('calendar')}
-      </button>
+      <div class="dt-field">
+        <input name="dateText" type="text" inputmode="numeric" ${req} placeholder="DD/MM/YYYY" value="${esc(formatDateInput(datePart))}" oninput="syncDateFromText(this)">
+        <input name="datePart" type="hidden" value="${esc(datePart || '')}" data-req="${required ? '1' : ''}">
+        <button type="button" class="dt-icon-btn" onclick="openCal(this)" aria-label="Open calendar">${icon('calendar')}</button>
+      </div>
     </label>
     <label>${timeLabel}
-      <input name="timePart" type="hidden" value="${esc(tVal)}" data-req="${required ? '1' : ''}">
-      <button type="button" class="cal-trigger ${tVal ? '' : 'is-empty'}" onclick="openTime(this)">
-        <span>${esc(formatTimeDisplay(tVal))}</span>
-        ${icon('clock')}
-      </button>
+      <div class="dt-field">
+        <input name="timeText" type="text" ${req} placeholder="HH:MM AM/PM" value="${esc(formatTimeDisplay(tVal))}" oninput="syncTimeFromText(this)">
+        <input name="timePart" type="hidden" value="${esc(tVal)}" data-req="${required ? '1' : ''}">
+        <button type="button" class="dt-icon-btn" onclick="openTime(this)" aria-label="Open clock">${icon('clock')}</button>
+      </div>
     </label>
   </div>`;
 }
@@ -647,8 +693,8 @@ function dateTimeFields(val, dateLabel, timeLabel, required) {
 let _calTarget = null, _calView = null;
 
 function openCal(btn) {
-  _calTarget = btn;
-  const inp = btn.parentElement.querySelector('input[name="datePart"]');
+  _calTarget = btn.closest('.dt-field');
+  const inp = _calTarget?.querySelector('input[name="datePart"]');
   const val = inp?.value || '';
   const now = new Date();
   if (val) {
@@ -659,9 +705,10 @@ function openCal(btn) {
   }
   drawCal();
   const pop = $('cal-popover');
+  if ($('modal').open && pop.parentElement !== $('modal')) $('modal').appendChild(pop);
   if (pop.showPopover) pop.showPopover();
   else pop.hidden = false;
-  const r = btn.getBoundingClientRect();
+  const r = _calTarget.getBoundingClientRect();
   const pw = pop.offsetWidth || 296;
   const ph = pop.offsetHeight || 340;
   const left = Math.max(12, Math.min(r.left, innerWidth - pw - 12));
@@ -685,17 +732,20 @@ function shiftCalMonth(delta) {
 
 function pickCalDate(iso) {
   if (!_calTarget) return;
-  const inp = _calTarget.parentElement.querySelector('input[name="datePart"]');
+  const inp = _calTarget.querySelector('input[name="datePart"]');
+  const txt = _calTarget.querySelector('input[name="dateText"]');
   if (inp) inp.value = iso;
-  _calTarget.querySelector('span').textContent = formatCalDate(iso);
-  _calTarget.classList.toggle('is-empty', !iso);
+  if (txt) {
+    txt.value = formatDateInput(iso);
+    txt.setCustomValidity('');
+  }
   closeCal();
 }
 
 function drawCal() {
   const { y, m } = _calView;
   const pop = $('cal-popover');
-  const inp = _calTarget?.parentElement.querySelector('input[name="datePart"]');
+  const inp = _calTarget?.querySelector('input[name="datePart"]');
   const selected = inp?.value || '';
   const now = new Date();
   const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
@@ -738,8 +788,8 @@ function drawCal() {
 let _timeTarget = null, _timeState = { h12: 9, min: 0, ap: 'AM', mode: 'hr' };
 
 function openTime(btn) {
-  _timeTarget = btn;
-  const inp = btn.parentElement.querySelector('input[name="timePart"]');
+  _timeTarget = btn.closest('.dt-field');
+  const inp = _timeTarget?.querySelector('input[name="timePart"]');
   const val = inp?.value || '';
   if (val && val.includes(':')) {
     const [h, m] = val.split(':').map(Number);
@@ -751,9 +801,10 @@ function openTime(btn) {
   }
   drawTime();
   const pop = $('time-popover');
+  if ($('modal').open && pop.parentElement !== $('modal')) $('modal').appendChild(pop);
   if (pop.showPopover) pop.showPopover();
   else pop.hidden = false;
-  const r = btn.getBoundingClientRect();
+  const r = _timeTarget.getBoundingClientRect();
   const pw = pop.offsetWidth || 276;
   const ph = pop.offsetHeight || 390;
   const left = Math.max(12, Math.min(r.left, innerWidth - pw - 12));
@@ -773,10 +824,13 @@ function applyTimeState() {
   let h24 = _timeState.h12 % 12;
   if (_timeState.ap === 'PM') h24 += 12;
   const hhmm = `${String(h24).padStart(2, '0')}:${String(_timeState.min).padStart(2, '0')}`;
-  const inp = _timeTarget.parentElement.querySelector('input[name="timePart"]');
+  const inp = _timeTarget.querySelector('input[name="timePart"]');
+  const txt = _timeTarget.querySelector('input[name="timeText"]');
   if (inp) inp.value = hhmm;
-  _timeTarget.querySelector('span').textContent = formatTimeDisplay(hhmm);
-  _timeTarget.classList.remove('is-empty');
+  if (txt) {
+    txt.value = formatTimeDisplay(hhmm);
+    txt.setCustomValidity('');
+  }
   drawTime();
 }
 
@@ -800,10 +854,13 @@ function setTimeNow() {
 
 function clearTime() {
   if (_timeTarget) {
-    const inp = _timeTarget.parentElement.querySelector('input[name="timePart"]');
+    const inp = _timeTarget.querySelector('input[name="timePart"]');
+    const txt = _timeTarget.querySelector('input[name="timeText"]');
     if (inp) inp.value = '';
-    _timeTarget.querySelector('span').textContent = 'Select time';
-    _timeTarget.classList.add('is-empty');
+    if (txt) {
+      txt.value = '';
+      txt.setCustomValidity('');
+    }
   }
   closeTime();
 }
@@ -1040,6 +1097,8 @@ function edit(id, defaultCat) {
   };
 
   function drawForm(selectedCat) {
+    if ($('cal-popover')) document.body.appendChild($('cal-popover'));
+    if ($('time-popover')) document.body.appendChild($('time-popover'));
     x.cat = selectedCat;
     const sc = detectScenario(selectedCat);
     $('modal').innerHTML = `<form id="f">
@@ -1065,19 +1124,35 @@ function edit(id, defaultCat) {
 
     $('f').onsubmit = e => {
       e.preventDefault();
-      const fd = Object.fromEntries(new FormData(e.target));
+      const dateTxt = e.target.elements.dateText;
       const dateInp = e.target.elements.datePart;
-      if (dateInp?.dataset.req === '1' && !fd.datePart) {
-        const trig = dateInp.parentElement.querySelector('.cal-trigger');
-        if (trig) openCal(trig);
-        return;
+      if (dateTxt) {
+        if (dateTxt.value.trim() && !parseDateText(dateTxt.value)) {
+          dateTxt.setCustomValidity('Enter date as DD/MM/YYYY');
+          dateTxt.reportValidity();
+          return;
+        }
+        if (dateInp?.dataset.req === '1' && !dateInp.value) {
+          dateTxt.setCustomValidity('Please enter or select a date');
+          dateTxt.reportValidity();
+          return;
+        }
       }
+      const timeTxt = e.target.elements.timeText;
       const timeInp = e.target.elements.timePart;
-      if (timeInp?.dataset.req === '1' && !fd.timePart) {
-        const trig = timeInp.parentElement.querySelector('.cal-trigger');
-        if (trig) openTime(trig);
-        return;
+      if (timeTxt) {
+        if (timeTxt.value.trim() && !parseTimeText(timeTxt.value)) {
+          timeTxt.setCustomValidity('Enter time like 07:00 AM or 19:30');
+          timeTxt.reportValidity();
+          return;
+        }
+        if (timeInp?.dataset.req === '1' && !timeInp.value) {
+          timeTxt.setCustomValidity('Please enter or select a time');
+          timeTxt.reportValidity();
+          return;
+        }
       }
+      const fd = Object.fromEntries(new FormData(e.target));
       const scenario = detectScenario(fd.cat);
       let y = {
         ...x,

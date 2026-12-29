@@ -704,18 +704,30 @@ textarea { min-height: 62px; resize: vertical }
   }
 }
 
-/* Custom Calendar Picker */
-.cal-trigger {
-  width: 100%;
-  justify-content: space-between;
-  font-weight: 450;
-  font-size: 14px;
-  color: var(--ink);
-  padding: 10px 13px;
-  text-align: left;
+/* Custom Date & Time Manual Input + Picker Icon */
+.dt-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
 }
-.cal-trigger.is-empty { color: #64748d }
-.cal-trigger .icon { color: #566883; width: 17px; height: 17px }
+.dt-field input { padding-right: 40px }
+.dt-icon-btn {
+  position: absolute;
+  right: 5px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #566883;
+}
+.dt-icon-btn .icon { width: 17px; height: 17px }
+@media (hover:hover) {
+  .dt-icon-btn:hover { background: var(--pale); color: var(--blue) }
+}
 .cal-popover {
   position: fixed;
   inset: auto;
