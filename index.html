@@ -540,6 +540,11 @@ function renderScenarioFields(x, catId) {
   const subs = catById(catId)?.subs || [];
   const m = x.meta || {};
   const preset = schedulePresetValue(x.repeat, x.interval);
+  const catField = `<label>Category
+    <select name="cat" onchange="window._switchCat(this.value)">
+      ${opts([['', 'General'], ...data.categories.map(c => [c.id, c.name])], catId)}
+    </select>
+  </label>`;
 
   if (sc === 'manga' || sc === 'anime') {
     const isManga = sc === 'manga';
@@ -547,13 +552,16 @@ function renderScenarioFields(x, catId) {
     const curEntity = m.entity || x.name || suggestions[0] || '';
     const isCustom = curEntity && !suggestions.some(s => s.toLowerCase() === curEntity.toLowerCase());
     return `
-      <label>Subcategory
-        <select onchange="selectEntityDropdown(this,'${sc}','${catId}')">
-          ${suggestions.map(s => `<option value="${esc(s)}" ${!isCustom && curEntity.toLowerCase() === s.toLowerCase() ? 'selected' : ''}>${esc(s)}</option>`).join('')}
-          <option value="__other__" ${isCustom ? 'selected' : ''}>＋ Other...</option>
-        </select>
-        <input name="entity" type="${isCustom ? 'text' : 'hidden'}" required placeholder="${isManga ? 'Enter manga name' : 'Enter anime name'}" value="${esc(curEntity)}" style="margin-top:8px;width:100%" oninput="applySeriesPeriod('${catId}', this.value)">
-      </label>
+      <div class="two-col">
+        ${catField}
+        <label>Subcategory
+          <select onchange="selectEntityDropdown(this,'${sc}','${catId}')">
+            ${suggestions.map(s => `<option value="${esc(s)}" ${!isCustom && curEntity.toLowerCase() === s.toLowerCase() ? 'selected' : ''}>${esc(s)}</option>`).join('')}
+            <option value="__other__" ${isCustom ? 'selected' : ''}>＋ Other...</option>
+          </select>
+        </label>
+      </div>
+      <input name="entity" type="${isCustom ? 'text' : 'hidden'}" required placeholder="${isManga ? 'Enter manga name' : 'Enter anime name'}" value="${esc(curEntity)}" style="width:100%" oninput="applySeriesPeriod('${catId}', this.value)">
       <div class="two-col">
         <label>${isManga ? 'Chapter (optional)' : 'Episode / Season (optional)'}
           <input name="chapter" placeholder="${isManga ? 'e.g. Ch. 1135' : 'e.g. Ep 12'}" value="${esc(m.chapter || '')}">
@@ -588,13 +596,16 @@ function renderScenarioFields(x, catId) {
     const initialTags = gameEventTags(catId, curGame);
     const currentDetail = m.detail || (!m.entity ? x.name : '') || initialTags[0] || '';
     return `
-      <label>Subcategory
-        <select onchange="selectEntityDropdown(this,'games','${catId}')">
-          ${suggestions.map(s => `<option value="${esc(s)}" ${!isCustom && curGame.toLowerCase() === s.toLowerCase() ? 'selected' : ''}>${esc(s)}</option>`).join('')}
-          <option value="__other__" ${isCustom ? 'selected' : ''}>＋ Other...</option>
-        </select>
-        <input name="entity" type="${isCustom ? 'text' : 'hidden'}" required placeholder="Enter game name" value="${esc(curGame)}" style="margin-top:8px;width:100%" oninput="updateGameChips('${catId}', this.value)">
-      </label>
+      <div class="two-col">
+        ${catField}
+        <label>Subcategory
+          <select onchange="selectEntityDropdown(this,'games','${catId}')">
+            ${suggestions.map(s => `<option value="${esc(s)}" ${!isCustom && curGame.toLowerCase() === s.toLowerCase() ? 'selected' : ''}>${esc(s)}</option>`).join('')}
+            <option value="__other__" ${isCustom ? 'selected' : ''}>＋ Other...</option>
+          </select>
+        </label>
+      </div>
+      <input name="entity" type="${isCustom ? 'text' : 'hidden'}" required placeholder="Enter game name" value="${esc(curGame)}" style="width:100%" oninput="updateGameChips('${catId}', this.value)">
       <div>
         <small class="muted">Reward / Event</small>
         <input type="hidden" name="detail" value="${esc(currentDetail)}">
@@ -614,15 +625,16 @@ function renderScenarioFields(x, catId) {
 
   if (sc === 'daily') {
     return `
+      <div class="two-col">
+        ${catField}
+        <label>Subcategory<select name="sub">${opts([['', 'General'], ...subs.map(s => [s.id, s.name])], x.sub)}</select></label>
+      </div>
       <label>What do you need to remember?
         <input name="name" required placeholder="e.g. Buy milk & bread from shop, Pay bill" value="${esc(x.name)}">
       </label>
-      <div class="two-col">
-        <label>Type<select name="sub">${opts([['', 'General'], ...subs.map(s => [s.id, s.name])], x.sub)}</select></label>
-        <label>Requested by / For (optional)
-          <input name="forWho" placeholder="e.g. Mom, Family, Home" value="${esc(m.forWho || '')}">
-        </label>
-      </div>
+      <label>Requested by / For (optional)
+        <input name="forWho" placeholder="e.g. Mom, Family, Home" value="${esc(m.forWho || '')}">
+      </label>
       <label>Due date & time (optional — leave blank for anytime)
         <input name="date" type="datetime-local" value="${esc(x.date)}">
       </label>
@@ -635,12 +647,15 @@ function renderScenarioFields(x, catId) {
   if (sc === 'movies') {
     const releaseTypes = ['OTT Release', 'Trailer Release', 'Theatre Release', 'Teaser / Promo'];
     return `
-      <label>Movie name
-        <input name="entity" required placeholder="e.g. Interstellar, Pushpa 2" value="${esc(m.entity || x.name)}">
-      </label>
       <div class="two-col">
+        ${catField}
         <label>Release type
           <select name="detail">${opts(releaseTypes.map(t => [t, t]), m.detail || 'OTT Release')}</select>
+        </label>
+      </div>
+      <div class="two-col">
+        <label>Movie name
+          <input name="entity" required placeholder="e.g. Interstellar, Pushpa 2" value="${esc(m.entity || x.name)}">
         </label>
         <label>Platform / Channel (optional)
           <input name="platform" placeholder="e.g. Netflix, Prime, YouTube" value="${esc(m.platform || '')}">
@@ -652,7 +667,10 @@ function renderScenarioFields(x, catId) {
   }
 
   return `
-    <label>Subcategory<select name="sub">${opts([['', 'General'], ...subs.map(s => [s.id, s.name])], x.sub)}</select></label>
+    <div class="two-col">
+      ${catField}
+      <label>Subcategory<select name="sub">${opts([['', 'General'], ...subs.map(s => [s.id, s.name])], x.sub)}</select></label>
+    </div>
     <label>Date and time<input name="date" type="datetime-local" required value="${esc(x.date)}"></label>
     <div class="two-col">
       <label>Repeat<select name="repeat">${opts(['Once', 'Daily', 'Weekly', 'Monthly', 'Yearly'].map(s => [s, s]), x.repeat)}</select></label>
@@ -679,11 +697,6 @@ function edit(id, defaultCat) {
         <h2>${id ? 'Edit' : 'New'} reminder</h2>
         <button type="button" class="icon-close" onclick="$('modal').close()" title="Close">×</button>
       </div>
-      <label>Category
-        <select name="cat" onchange="window._switchCat(this.value)">
-          ${opts([['', 'General'], ...data.categories.map(c => [c.id, c.name])], selectedCat)}
-        </select>
-      </label>
       <div id="scenario-fields" style="display:grid;gap:12px">${renderScenarioFields(x, selectedCat)}</div>
       <div>
         <small class="muted">Priority</small>
