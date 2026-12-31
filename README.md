@@ -1,79 +1,55 @@
 # Trackit
 
-<p align="center">
-  <img src="https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white" alt="HTML5" />
-  <img src="https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white" alt="CSS3" />
-  <img src="https://img.shields.io/badge/JavaScript-ES6+-F7DF1E?style=flat-square&logo=javascript&logoColor=black" alt="JavaScript" />
-  <img src="https://img.shields.io/badge/Storage-LocalStorage-6366F1?style=flat-square" alt="LocalStorage" />
-  <img src="https://img.shields.io/badge/Dependencies-Zero-10B981?style=flat-square" alt="Zero Dependencies" />
-  <img src="https://img.shields.io/badge/License-MIT-yellow?style=flat-square" alt="License" />
-</p>
+A personal dashboard with daily tasks, finance, countdowns, knowledge, saved links, a calendar, analytics and settings. Each dashboard summary has a **View all** list. Select a row to read details. Use the corresponding section in the sidebar to add, edit or delete records. **Customize** arranges widgets and **Ctrl K** opens search. The sidebar collapses on desktop and becomes a menu on phones.
 
-**Trackit** (*Make time for what matters.*) is a lightweight, zero-dependency personal reminder and live countdown tracker built with pure HTML5, CSS3, and Vanilla JavaScript. Track manga chapters, anime episodes, game rewards, daily tasks, office deadlines, movie releases, and birthdays with smart category-aware forms and local browser persistence.
+## Run on this computer
 
----
+Use Node.js 24 with npm. Run these commands in the Trackit folder for a clean install and a local production preview.
 
-## ✨ Features
-
-- 🔐 **Built-in Login Gate** - Client-side authentication screen with password visibility toggle, live local clock, session persistence, and one-click logout.
-- ⏱️ **Live Real-Time Countdowns** - Second-by-second countdown clocks (`Days`, `Hours`, `Mins`, `Secs`) with grouped entity cards and nearest-event sorting.
-- 🧠 **Smart Category-Aware Forms** - Tailored input flows for **Manga**, **Anime**, **Games** (with customizable reward/event chips), **Daily things**, **Movies** (OTT/Trailer/Theatre), **Office**, and **Birthdays**.
-- 🔁 **Flexible Recurrence Engine** - Supports Once, Daily, Weekly, Bi-weekly, Monthly, Yearly, and custom repeat intervals, plus anytime (no-due-date) tasks.
-- 🗂️ **Custom Categories & Presets** - Add, edit, and organize categories, subcategories, series release periods, and game event tags.
-- 🗑️ **Recycle Bin** - Soft-delete reminders with one-click restore or permanent purge.
-- 💾 **Timestamped Backup, Restore & PDF Report** - Export JSON backups (`Trackit-b-YYYY-MM-DD_HH-MM-SS.json`), merge or replace from JSON, and print/export a formatted PDF report.
-
----
-
-## 🛠️ Tech Stack
-
-- **Frontend**: HTML5, CSS3 (Grid, `@starting-style` modal transitions, `base-select` picker styling), Vanilla JavaScript (ES6+)
-- **Persistence**: Browser `localStorage` (`remember.v1` for data, `remember.auth` for session)
-- **Assets**: Self-hosted `DM Sans` & `Newsreader` WOFF2 fonts, inline SVG `<symbol>` icon sprite, and local WebP artwork
-
----
-
-## 📁 Project Structure
-
-```text
-Trackit/
-├── index.html                    # App markup, login gate, state & reminder logic
-├── styles.css                    # Light-mode UI, responsive layout & modal styling
-├── README.md
-└── assets/
-    ├── alpine-lake.webp          # Login screen background artwork
-    ├── bell.svg                  # Brand & favicon icon
-    ├── dm-sans.woff2             # Primary UI font
-    ├── dm-sans-LICENSE.txt
-    ├── newsreader-italic.woff2   # Editorial accent font
-    └── newsreader-LICENSE.txt
+```powershell
+npm ci
+npm run build
+npm run preview -- --host 127.0.0.1 --port 4183 --strictPort
 ```
 
----
+Open [Trackit](http://127.0.0.1:4183/). Keep using the same browser and address to see local data. For development, use `npm run dev` and the URL printed by Vite. That address can have its own local workspace.
 
-## 🚀 Quick Start
+For a hosted installation, serve the contents of `dist` at the root of an HTTPS origin. Use the browser installation option on supported devices. The production service worker caches the shell and assets. After an initial online load the local workspace can run offline. Close existing tabs when installing an updated build.
 
-### 1. Clone the repository
-```bash
-git clone https://github.com/soorajstudio/Trackit.git
-cd Trackit
+## Bring your countdowns across
+
+- On the same origin and browser profile, the first local launch copies the original `remember.v1` reminders, categories and trash into IndexedDB. The old value remains untouched.
+- If you opened the original HTML file directly, open the updated `index.html` at that same file path in the same browser profile. Use **Download countdown backup** if offered. For a different server or browser use the original JSON backup.
+- Open **Settings → Restore JSON** and choose **Merge** to keep current records. **Replace workspace** downloads a backup first and replaces the active Trackit workspace, including its preferences. Inspect the destination account before restoring.
+- Local mode is accessible to anyone using this browser profile. The old shared username and password have been retired. To sync, choose **Settings → Sign in to sync**. Use an existing Supabase account or create one and complete email verification if required. Use **Settings → Import local workspace** to copy browser records into that account. Signing out returns to local mode.
+
+## Supabase
+
+The configured My Library project already has the Trackit migration. Its other tables are independent. The project shares Supabase Auth across its apps, including password changes. Client configuration lives in the ignored `.env.local` file.
+
+For a new project, run [supabase/trackit.sql](supabase/trackit.sql) once, enable email authentication and configure your app URL for email confirmation. Copy `.env.example` to `.env.local`, supply the project URL and an active publishable key, and restart Vite or rebuild. Keep server secrets out of all VITE variables. With both variables absent the app works locally.
+
+Each account has one `trackit_workspaces` row with its revision, preferences, daily notes and label definitions. Its related `trackit_records` rows store individual module records with nested schedules, dated outcomes, views and files. Owner policies protect both tables. The two invoker functions read and save consistent snapshots. Only changed record rows are written. Attachments travel in the private workspace JSON, with a 2 MB limit per uploaded file. Large libraries increase transfer size and can reach browser or project limits.
+
+Signed-in workspaces refresh on focus and every 30 seconds while visible. A signed-in reload needs a network connection. If a save fails, keep the tab open until synced or download the pending edits. A revision conflict stops overwrites. Download edits and reload the latest data. Merge adds missing records and keeps existing IDs and preferences. Reapply any changes to already matching records manually.
+
+## Using the trackers
+
+- **Daily Tracker** shows each scheduled occurrence. Complete, skip or reopen it independently. Past pending occurrences count as missed. Set the interval for custom repeats. Select a task to edit or archive it. Saved outcomes remain available in history. The daily note belongs to the selected date.
+- **Finance Tracker** supports period summaries and all-history search. Select a transaction to edit it. CSV and print reports use the current filters. The default currency is INR. Currency changes affect labels and formatting only.
+- **Countdowns & Events** keeps the series, game and movie presets, custom date and time pickers, grouped timers, category management and recycle bin. List view separates grouped events. **Calendar** connects dated tasks and events across day, week, month and year views. Schedules use the selected timezone and keep wall-clock times when the preference changes.
+- **Knowledge Repository** accepts images, files, AI details and custom fields. Create repositories and folders when saving entries or in Settings. **Saved Content** supports YouTube embeds, optional thumbnails, original links, favourites and a history of opened entries. Mark items watched or read to count them in analytics. You can disable third-party previews in Settings.
+- **Analytics** shows task completion, streaks, learning and spending. Focus a chart bar for its value. **Settings** includes JSON backups with attachments, CSV summaries and print reports. Choose Save as PDF in the print dialog. Protect exported files like any private records.
+- Notifications require permission and an active app. Mobile and background browser limits can delay or suppress them. There is no background delivery server.
+
+## Development and verification
+
+React and TypeScript drive the workspace. The existing event forms and timers live in `public/events.js` with their styles in `styles.css`. The adapter in `src/main.tsx` connects them to the shared store. See `src/model.ts` for validation and migration, `src/time.ts` for calendar arithmetic, `src/storage.ts` for persistence, `src/reports.ts` for exports and `scripts/offline.mjs` for the asset cache. See [PLAN.md](PLAN.md) for scope and design.
+
+```powershell
+npm test
+npm run build
+npm run e2e
 ```
 
-### 2. Run the app
-No build step or package installation is required—open `index.html` directly in any modern browser, or serve it with any static file server:
-```bash
-python -m http.server 8000
-```
-Then open [http://localhost:8000](http://localhost:8000) in your browser.
-
-### 3. Default Login
-- **Username**: `sooraj`
-- **Password**: `122333`
-
----
-
-## 📄 License
-
-This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
-
-Developed with ❤️ by [Sooraj Studio](https://github.com/soorajstudio).
+The unit tests use Node and an in-memory PostgreSQL instance. Browser tests use installed Chrome and the production preview. They use temporary browser profiles and simulate account responses for sync checks. No production test user or records are required.
